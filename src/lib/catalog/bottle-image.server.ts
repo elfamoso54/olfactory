@@ -80,7 +80,7 @@ export async function ensureBottleImage(f: { id: string; brand: string; name: st
   if (!admin) return null;
   // La clé dépend des sources actives : ajouter une clé d'API relance la recherche aussitôt
   const sources = `${(process.env.SERPAPI_KEY ?? process.env.SERAPI_KEY) || process.env.BRAVE_SEARCH_API_KEY ? "w" : ""}${process.env.FRAGELLA_API_KEY ? "f" : ""}`;
-  const cacheKey = `image4:${f.id}:${sources}`;
+  const cacheKey = `image5:${f.id}:${sources}`;
   const { data: tried } = await admin.from("search_cache").select("fetched_at").eq("provider", "img").eq("query_norm", cacheKey).maybeSingle();
   if (tried && Date.now() - new Date(tried.fetched_at).getTime() < RETRY_AFTER_MS) return null;
 
@@ -101,11 +101,11 @@ export async function ensureBottleImage(f: { id: string; brand: string; name: st
         for (const candidate of rankWebImages(results, f).slice(0, 5)) {
           const buf = await downloadImage(candidate).catch(() => null);
           if (!buf) continue;
+          // Packshot sur fond blanc uniquement : sinon (mise en scène, pub, montage) on garde l'étiquette
           if (await hasCleanBackground(buf)) {
             fallback = buf;
             break;
           }
-          fallback ??= buf;
         }
         if (fallback) {
           url = await storeBottle(f.id, fallback, "web");

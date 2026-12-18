@@ -72,6 +72,18 @@ const FLANKERS = new Set(
   ),
 );
 
+/** Revendeurs reconnus : leurs fiches produit montrent le bon flacon, sur fond blanc. */
+const TRUSTED = [
+  "sephora", "nocibe", "marionnaud", "douglas", "flaconi", "notino", "galerieslafayette", "printemps", "bonmarche", "jovoy",
+  "lunaparfums", "harrods", "selfridges", "libertylondon", "saksfifthavenue", "nordstrom", "bloomingdales", "neimanmarcus",
+  "bergdorfgoodman", "luckyscent", "twisted-lily", "aedes", "fragrancenet", "perfumesclub", "parfumdreams", "mytheresa",
+  "lookfantastic", "feelunique", "beautysuccess", "origines-parfums", "incenza", "fragrancebuy", "essenza-nobile", "ausliebezumduft",
+];
+const isTrusted = (source: string) => {
+  const s = source.toLowerCase().replace(/\s/g, "");
+  return TRUSTED.some((t) => s.includes(t));
+};
+
 /**
  * Choisit une photo de flacon parmi des résultats web : le nom complet et la marque doivent figurer
  * dans le titre (ou l'adresse), sans mot de déclinaison en trop ni accessoire (coffret, bougie…).
@@ -104,14 +116,22 @@ export function rankWebImages(results: WebImage[], target: { brand: string; name
     }
     const urlWords = normalize(path.replace(/[-_/.+]/g, " ")).split(" ");
     const inUrl = new Set(urlWords);
-    if (!nameWords.every((w) => inUrl.has(w))) return;
     const titleWords = normalize(r.title).split(" ");
+    const official = normalize(r.source).replace(/ /g, "").includes(brandSlug);
+    const trusted = isTrusted(r.source);
+    // Sources admises : site de la marque ou revendeur reconnu (pas de revendeurs de décants ni de « dupes »)
+    if (!official && !trusted) return;
+    // Le nom doit figurer dans l'adresse de l'image ; chez un revendeur reconnu, le titre de sa fiche produit suffit
+    const nameInUrl = nameWords.every((w) => inUrl.has(w));
+    const nameInTitle = nameWords.every((w) => titleWords.includes(w));
+    if (!nameInUrl && !(trusted && nameInTitle)) return;
     const have = new Set([...urlWords, ...titleWords]);
     if (!brandWords.every((w) => have.has(w)) && !normalize(r.source).replace(/ /g, "").includes(brandSlug)) return;
     if (flanker(titleWords) || flanker(urlWords)) return;
-    if (/coffret|gift|\bset\b|candle|bougie|lotion|shower|deodorant|echantillon|sample|miniature|decant/i.test(`${r.title} ${path}`)) return;
+    if (/coffret|gift|\bset\b|candle|bougie|lotion|shower|deodorant|echantillon|sample|miniature|decant|dupe|inspired|alternative|ml sprays/i.test(`${r.title} ${path}`)) return;
     let score = 1;
-    if (normalize(r.source).replace(/ /g, "").includes(brandSlug)) score += 2; // site officiel
+    if (official) score += 2; // site officiel
+    if (nameInUrl) score += 1;
     if (r.width && r.height && r.height >= r.width) score += 0.5; // cadrage portrait de flacon
     if (/box|ambi|lifestyle|model|mood|campaign|pyramide/i.test(path)) score -= 1.5; // boîte, mise en scène
     ranked.push({ url: r.url, score, i });

@@ -43,7 +43,7 @@ describe("pickWebImage", () => {
       [
         { url: "https://shop.example/coffret.jpg", title: "Coffret Hibiscus Mahajád Maison Crivelli", source: "shop.example", width: 800, height: 800 },
         { url: "https://shop.example/elixir.jpg", title: "Hibiscus Mahajád Elixir - Maison Crivelli", source: "shop.example", width: 800, height: 800 },
-        { url: "https://retail.example/maison-crivelli-hibiscus-mahajad-edp.jpg", title: "Maison Crivelli Hibiscus Mahajád Eau de Parfum 50ml", source: "retail.example", width: 900, height: 900 },
+        { url: "https://retail.example/maison-crivelli-hibiscus-mahajad-edp.jpg", title: "Maison Crivelli Hibiscus Mahajád Eau de Parfum 50ml", source: "sephora.fr", width: 900, height: 900 },
         { url: "https://www.maisoncrivelli.com/img/hibiscus-mahajad.png", title: "Hibiscus Mahajád", source: "maisoncrivelli.com", width: 1000, height: 1200 },
         { url: "https://www.maisoncrivelli.com/img/oud-maracuja.png", title: "Hibiscus Mahajád | Maison Crivelli", source: "maisoncrivelli.com", width: 1000, height: 1200 },
       ],
@@ -54,7 +54,10 @@ describe("pickWebImage", () => {
   it("refuse une image dont l'adresse ne nomme pas le parfum (autre flacon de la page)", () => {
     expect(pickWebImage([{ url: "https://www.maisoncrivelli.com/img/oud-maracuja.png", title: "Hibiscus Mahajád", source: "maisoncrivelli.com" }], t)).toBeNull();
   });
+  it("refuse les sites inconnus (décants, « dupes »)", () => {
+    expect(pickWebImage([{ url: "https://amaru.example/hibiscus-mahajad.jpg", title: "Hibiscus Mahajád Maison Crivelli 50ml", source: "AmaruParis" }], t)).toBeNull();
+  });
   it("rend null si le nom manque", () => {
-    expect(pickWebImage([{ url: "https://x.example/a.jpg", title: "Maison Crivelli Oud Maracuja", source: "x.example" }], t)).toBeNull();
+    expect(pickWebImage([{ url: "https://x.example/a.jpg", title: "Maison Crivelli Oud Maracuja", source: "sephora.fr" }], t)).toBeNull();
   });
 });
