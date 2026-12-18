@@ -117,8 +117,12 @@ export function rankWebImages(results: WebImage[], target: { brand: string; name
     const urlWords = normalize(path.replace(/[-_/.+]/g, " ")).split(" ");
     const inUrl = new Set(urlWords);
     const titleWords = normalize(r.title).split(" ");
-    const official = normalize(r.source).replace(/ /g, "").includes(brandSlug);
-    const trusted = isTrusted(r.source);
+    // Domaine du site (et non l'adresse complète de la page : un revendeur y met aussi le nom de la marque)
+    const host = (r.source.match(/https?:\/\/([^\s/]+)/)?.[1] ?? r.source).toLowerCase().replace(/^www\./, "");
+    const label = r.source.replace(/https?:\/\/\S+/g, "").trim();
+    const flat = (v: string) => normalize(v).replace(/ /g, "");
+    const official = flat(host.replace(/[.-]/g, " ")).includes(brandSlug) || (!!label && flat(label) === brandSlug);
+    const trusted = isTrusted(host) || (!!label && isTrusted(label));
     // Sources admises : site de la marque ou revendeur reconnu (pas de revendeurs de décants ni de « dupes »)
     if (!official && !trusted) return;
     // Le nom doit figurer dans l'adresse de l'image ; chez un revendeur reconnu, le titre de sa fiche produit suffit
@@ -126,7 +130,10 @@ export function rankWebImages(results: WebImage[], target: { brand: string; name
     const nameInTitle = nameWords.every((w) => titleWords.includes(w));
     if (!nameInUrl && !(trusted && nameInTitle)) return;
     const have = new Set([...urlWords, ...titleWords]);
-    if (!brandWords.every((w) => have.has(w)) && !normalize(r.source).replace(/ /g, "").includes(brandSlug)) return;
+    if (!brandWords.every((w) => have.has(w)) && !official) return;
+    // Mauvaise concentration (ex. l'Extrait quand on cherche l'Eau de parfum)
+    const wantExtrait = /extrait|extract/i.test(`${target.name} ${target.concentration ?? ""}`);
+    if (!wantExtrait && /extrait|extract/i.test(`${r.title} ${path}`)) return;
     if (flanker(titleWords) || flanker(urlWords)) return;
     if (/coffret|gift|\bset\b|candle|bougie|lotion|shower|deodorant|echantillon|sample|miniature|decant|dupe|inspired|alternative|ml sprays/i.test(`${r.title} ${path}`)) return;
     let score = 1;

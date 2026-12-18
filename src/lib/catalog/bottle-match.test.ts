@@ -57,6 +57,9 @@ describe("pickWebImage", () => {
   it("refuse les sites inconnus (décants, « dupes »)", () => {
     expect(pickWebImage([{ url: "https://amaru.example/hibiscus-mahajad.jpg", title: "Hibiscus Mahajád Maison Crivelli 50ml", source: "AmaruParis" }], t)).toBeNull();
   });
+  it("ne prend pas un revendeur pour la marque à cause de l'adresse de sa page", () => {
+    expect(pickWebImage([{ url: "https://cdn.amaru.example/hibiscus-mahajad.png", title: "Hibiscus Mahajád", source: "AmaruParis https://amaruparis.com/products/maison-crivelli-hibiscus-mahajad" }], t)).toBeNull();
+  });
   it("rend null si le nom manque", () => {
     expect(pickWebImage([{ url: "https://x.example/a.jpg", title: "Maison Crivelli Oud Maracuja", source: "sephora.fr" }], t)).toBeNull();
   });
