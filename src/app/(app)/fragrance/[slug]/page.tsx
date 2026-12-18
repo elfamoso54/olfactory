@@ -78,12 +78,12 @@ export default async function FragrancePage({ params }: { params: Promise<{ slug
 
         {/* L'identité */}
         <div className="min-w-0">
-          <Link href={`/search?q=${encodeURIComponent(f.brand)}`} className="eyebrow text-accent hover:underline">
+          <Link href={`/search?q=${encodeURIComponent(f.brand)}`} className="eyebrow text-muted hover:text-foreground">
             {f.brand}
           </Link>
-          <h1 className="mt-3 font-serif text-[2.6rem] leading-[1.02] tracking-[-0.02em] md:text-[3.6rem]">{f.name}</h1>
-          {meta ? <p className="mt-4 text-[13px] text-muted">{meta}</p> : null}
-          {f.description ? <p className="mt-6 font-serif text-xl leading-relaxed text-foreground/85">« {f.description} »</p> : null}
+          <h1 className="mt-2 font-serif text-[2.6rem] leading-[1.03] md:text-[3.75rem]">{f.name}</h1>
+          {meta ? <p className="mt-3 text-[15px] text-muted">{meta}</p> : null}
+          {f.description ? <p className="mt-5 text-[19px] leading-snug text-foreground/80">{f.description}</p> : null}
 
           <FragranceActions id={f.id} slug={f.slug} />
 
@@ -174,7 +174,7 @@ export default async function FragrancePage({ params }: { params: Promise<{ slug
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <section className="mt-12">
-      <h2 className="mb-5 section-title">{title}</h2>
+      <h2 className="mb-4 font-serif text-[1.3rem] leading-tight">{title}</h2>
       {children}
     </section>
   );

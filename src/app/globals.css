@@ -129,6 +129,12 @@ h2 em {
   color: var(--muted);
 }
 
+h2.section-title {
+  font-size: 1.25rem;
+  letter-spacing: -0.02em;
+  color: var(--foreground);
+}
+
 /* Surtitre : petit, appuyé, sans capitales */
 .eyebrow {
   font-size: 13px;

@@ -47,8 +47,8 @@ export function Chips({ notes, highlight }: { notes: string[]; highlight?: Set<s
             key={n}
             className={
               on
-                ? "rounded-full border border-accent bg-accent-soft px-3 py-1 text-[13px] text-accent"
-                : "rounded-full border border-border bg-surface px-3 py-1 text-[13px]"
+                ? "rounded-full bg-foreground px-3 py-1 text-[13px] text-background"
+                : "rounded-full bg-surface-strong/70 px-3 py-1 text-[13px]"
             }
           >
             {n}
