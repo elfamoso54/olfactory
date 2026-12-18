@@ -148,3 +148,18 @@ export function rotateDaily<T>(list: T[], step = 3): T[] {
   const start = list.length ? (day * step) % list.length : 0;
   return [...list.slice(start), ...list.slice(0, start)];
 }
+
+/**
+ * Prépare les photos des sélections affichées (à lancer après la réponse) : importe les fiches
+ * pas encore connues puis cherche leur photo. Quelques-unes par visite, pour ménager les quotas.
+ */
+export async function warmPicks(picks: Pick[], max = 3) {
+  const { importFragrance } = await import("./service");
+  const { backfillImages } = await import("./bottle-image.server");
+  const ids: string[] = [];
+  for (const p of picks.filter((x) => !x.imageUrl).slice(0, max)) {
+    const r = await importFragrance(p.provider, p.externalId).catch(() => null);
+    if (r) ids.push(r.id);
+  }
+  await backfillImages(ids, max);
+}

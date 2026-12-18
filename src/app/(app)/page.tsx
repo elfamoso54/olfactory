@@ -1,12 +1,12 @@
 import { Suspense } from "react";
-import { connection } from "next/server";
+import { after, connection } from "next/server";
 import { Skeleton } from "@/components/ui/skeleton";
 import { SearchBar } from "@/features/discover/search-bar";
 import { FragranceTile, TileGrid } from "@/features/discover/fragrance-tile";
 import { Hero, HouseCard, Rail, ScrollRow, ThemeCard } from "@/features/discover/editorial";
 import { getRecentlyViewed } from "@/features/discover/queries";
 import { loadTaste } from "@/features/profile/queries";
-import { THEMES, nicheHouses, rotateDaily, seasonTheme, themePicks } from "@/lib/catalog/editorial.server";
+import { THEMES, nicheHouses, rotateDaily, seasonTheme, themePicks, warmPicks } from "@/lib/catalog/editorial.server";
 
 export default function DiscoverPage() {
   return (
@@ -64,7 +64,9 @@ async function SeasonHero() {
   await connection(); // la saison dépend du jour : rendu à la demande
   const theme = seasonTheme();
   const picks = await themePicks(theme, 12);
-  return <Hero theme={theme} picks={rotateDaily(picks).slice(0, 3)} search={<SearchBar />} />;
+  const shown = rotateDaily(picks).slice(0, 3);
+  after(() => warmPicks(shown).catch(() => null)); // photos prêtes à la prochaine visite
+  return <Hero theme={theme} picks={shown} search={<SearchBar />} />;
 }
 
 async function ForYou() {

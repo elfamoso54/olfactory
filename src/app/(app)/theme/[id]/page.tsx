@@ -1,11 +1,12 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { after } from "next/server";
 import { ArrowLeft } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { FragranceTile, TileGrid } from "@/features/discover/fragrance-tile";
 import { TONES } from "@/features/discover/editorial";
-import { findTheme, pickHref, themePicks } from "@/lib/catalog/editorial.server";
+import { findTheme, pickHref, themePicks, warmPicks } from "@/lib/catalog/editorial.server";
 import { cn } from "@/lib/utils";
 
 export default function ThemePage({ params }: { params: Promise<{ id: string }> }) {
@@ -20,6 +21,7 @@ async function ThemeView({ params }: { params: Promise<{ id: string }> }) {
   const theme = findTheme((await params).id);
   if (!theme) notFound();
   const picks = await themePicks(theme, 20);
+  after(() => warmPicks(picks, 4).catch(() => null)); // quelques photos de plus à chaque visite
   return (
     <>
       <Link href="/" className="-mt-2 mb-4 inline-flex h-10 items-center gap-1.5 text-[13px] text-muted hover:text-foreground">
