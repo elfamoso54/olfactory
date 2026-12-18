@@ -77,12 +77,12 @@ async function Matches({ itemId, brand, name }: { itemId: string; brand: string;
         {matches.map((m) => (
           <li key={m.key}>
             <form action={linkToCatalog.bind(null, itemId, m.key)} className="flex items-center gap-4 border border-border bg-surface p-3">
-              <div className="w-12 shrink-0">
-                <BottleImage src={m.imageUrl} alt={m.name} sizes="48px" label="mono" />
+              <div className="w-14 shrink-0">
+                <BottleImage src={m.imageUrl} alt={m.name} sizes="56px" label="none" />
               </div>
               <div className="min-w-0 flex-1">
                 <p className="text-[11px] uppercase tracking-[0.14em] text-muted">{m.brand}</p>
-                <p className="truncate font-serif text-lg">{m.name}</p>
+                <p className="font-serif text-lg leading-tight">{m.name}</p>
                 {(m.variant || m.year) && <p className="text-xs text-muted">{[m.variant, m.year].filter(Boolean).join(" · ")}</p>}
               </div>
               <Button type="submit" size="sm">Relier</Button>

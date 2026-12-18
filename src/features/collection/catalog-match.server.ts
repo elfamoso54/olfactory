@@ -1,5 +1,6 @@
 import "server-only";
 import { searchCatalog } from "@/lib/catalog/service";
+import { createCatalogAdminClient } from "@/lib/supabase/admin.server";
 import { normalize } from "@/lib/catalog/normalize";
 import { splitConcentration } from "@/lib/catalog/providers/tenml";
 
@@ -36,5 +37,24 @@ export async function findCatalogMatches(brand: string, name: string): Promise<C
     if (!same(h.name) || !brandOk(h.brand)) continue;
     out.push({ key: `${h.provider}:${h.externalId}`, name: splitConcentration(h.name).name, brand: h.brand, year: h.year, variant: splitConcentration(h.name).concentration ?? variantOf(h.externalId), imageUrl: h.imageUrl });
   }
-  return out.slice(0, 4);
+  // Une fiche distante déjà importée = la fiche locale : on ne la propose qu'une fois (avec sa photo)
+  const remote = out.filter((m) => !m.key.startsWith("local:"));
+  const admin = createCatalogAdminClient();
+  if (admin && remote.length) {
+    const { data } = await admin
+      .from("provider_refs")
+      .select("provider, external_id, fragrance:fragrances(id, image_url, concentration)")
+      .in("external_id", remote.map((m) => m.key.split(":").slice(1).join(":")));
+    for (const r of data ?? []) {
+      const f = r.fragrance as unknown as { id: string; image_url: string | null; concentration: string | null } | null;
+      const m = remote.find((x) => x.key === `${r.provider}:${r.external_id}`);
+      if (f && m) Object.assign(m, { key: `local:${f.id}`, imageUrl: f.image_url, variant: m.variant ?? f.concentration });
+    }
+  }
+  const unique = new Map<string, CatalogMatch>();
+  for (const m of out) {
+    const prev = unique.get(m.key);
+    unique.set(m.key, prev ? { ...prev, variant: prev.variant ?? m.variant, imageUrl: prev.imageUrl ?? m.imageUrl } : m);
+  }
+  return [...unique.values()].slice(0, 4);
 }
