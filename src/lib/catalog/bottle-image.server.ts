@@ -1,6 +1,6 @@
 import "server-only";
 import { createCatalogAdminClient } from "@/lib/supabase/admin.server";
-import { pickBottleImage, rankWebImages, type ObfProduct, type WebImage } from "./bottle-match";
+import { pickBottleImage, rankWebCandidates, type ObfProduct, type WebImage } from "./bottle-match";
 import { downloadImage, hasCleanBackground, storeBottle, storeBottleFromUrl } from "./bottle-store.server";
 
 const RETRY_AFTER_MS = 30 * 24 * 3600 * 1000; // économise le quota Fragella
@@ -80,7 +80,7 @@ export async function ensureBottleImage(f: { id: string; brand: string; name: st
   if (!admin) return null;
   // La clé dépend des sources actives : ajouter une clé d'API relance la recherche aussitôt
   const sources = `${(process.env.SERPAPI_KEY ?? process.env.SERAPI_KEY) || process.env.BRAVE_SEARCH_API_KEY ? "w" : ""}${process.env.FRAGELLA_API_KEY ? "f" : ""}`;
-  const cacheKey = `image8:${f.id}:${sources}`;
+  const cacheKey = `image9:${f.id}:${sources}`;
   const { data: tried } = await admin.from("search_cache").select("fetched_at").eq("provider", "img").eq("query_norm", cacheKey).maybeSingle();
   if (tried && Date.now() - new Date(tried.fetched_at).getTime() < RETRY_AFTER_MS) return null;
 
@@ -98,8 +98,8 @@ export async function ensureBottleImage(f: { id: string; brand: string; name: st
       // Parmi les meilleurs candidats, on préfère un packshot sur fond blanc (comme sur les fiches de référence)
       if (results) {
         let fallback: Buffer | null = null;
-        for (const candidate of rankWebImages(results, f).slice(0, 5)) {
-          const buf = await downloadImage(candidate).catch(() => null);
+        for (const candidate of rankWebCandidates(results, f).slice(0, 6)) {
+          const buf = await downloadImage(candidate.url, candidate.referer).catch(() => null);
           if (!buf) continue;
           // Packshot sur fond blanc uniquement : sinon (mise en scène, pub, montage) on garde l'étiquette
           if (await hasCleanBackground(buf)) {

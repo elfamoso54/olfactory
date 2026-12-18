@@ -34,7 +34,7 @@ describe("pickBottleImage (autre source)", () => {
   });
 });
 
-import { pickWebImage } from "./bottle-match";
+import { pickWebImage, rankWebImages } from "./bottle-match";
 
 describe("pickWebImage", () => {
   const t = { brand: "Maison Crivelli", name: "Hibiscus Mahajád", concentration: "EDP" };
@@ -64,6 +64,21 @@ describe("pickWebImage", () => {
         t,
       ),
     ).toContain("HM-100ml");
+  });
+  it("refuse une déclinaison collée au nom (Paradis, on the Rocks)", () => {
+    const k = { brand: "Kilian Paris", name: "Angels' Share", concentration: "EDP" };
+    const src = "KILIAN PARIS https://www.bykilian.fr/product/1";
+    expect(
+      rankWebImages(
+        [
+          { url: "https://m.bykilian.fr/p/kl_sku_N0NQ01_0.jpg", title: "Angels' Share Paradis - 50 ml parfum", source: src },
+          { url: "https://m.bykilian.fr/p/kl_sku_N0ZL01_0.jpg", title: "Angels' Share on the Rocks - 100 ml parfum", source: src },
+          { url: "https://m.bykilian.fr/p/kl_sku_N3KC01_0.jpg", title: "Angels' Share - 250 ml carafe", source: src },
+          { url: "https://m.bykilian.fr/p/kl_sku_N4TM01_0.jpg", title: "Angels' Share - 100 ml parfum", source: src },
+        ],
+        k,
+      ),
+    ).toEqual(["https://m.bykilian.fr/p/kl_sku_N4TM01_0.jpg"]);
   });
   it("refuse les sites inconnus (décants, « dupes »)", () => {
     expect(pickWebImage([{ url: "https://amaru.example/hibiscus-mahajad.jpg", title: "Hibiscus Mahajád Maison Crivelli 50ml", source: "AmaruParis" }], t)).toBeNull();

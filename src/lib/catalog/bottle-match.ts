@@ -96,6 +96,19 @@ export function pickWebImage(results: WebImage[], target: { brand: string; name:
 
 /** Tous les candidats acceptables, du plus sûr au moins sûr. */
 export function rankWebImages(results: WebImage[], target: { brand: string; name: string; concentration: string | null }): string[] {
+  return rankWebCandidates(results, target).map((c) => c.url);
+}
+
+/** Candidat retenu : adresse de l'image et page d'où elle vient (utile au téléchargement). */
+export interface WebCandidate {
+  url: string;
+  referer: string | null;
+  score: number;
+  i: number;
+}
+
+/** Comme rankWebImages, avec la page d'origine de chaque image. */
+export function rankWebCandidates(results: WebImage[], target: { brand: string; name: string; concentration: string | null }): WebCandidate[] {
   const nameWords = words(target.name);
   const brandWords = words(target.brand);
   if (!nameWords.length) return [];
@@ -103,7 +116,7 @@ export function rankWebImages(results: WebImage[], target: { brand: string; name
   const brandSlug = normalize(target.brand).replace(/ /g, "");
   const flanker = (ws: string[]) => ws.some((w) => FLANKERS.has(w) && !allowedFlankers.has(w) && !["eau", "parfum", "le", "l", "leau", "de"].includes(w));
 
-  const ranked: { url: string; score: number; i: number }[] = [];
+  const ranked: WebCandidate[] = [];
   results.forEach((r, i) => {
     if (!/^https:\/\//.test(r.url)) return;
     if ((r.width && r.width < 300) || (r.height && r.height < 300)) return;
@@ -139,14 +152,31 @@ export function rankWebImages(results: WebImage[], target: { brand: string; name
     const wantExtrait = /extrait|extract/i.test(`${target.name} ${target.concentration ?? ""}`);
     const otherConcentration = !wantExtrait && /extrait|extract/i.test(`${r.title} ${path}`);
     if (flanker(titleWords) || flanker(urlWords)) return;
-    if (/coffret|gift|\bset\b|candle|bougie|lotion|shower|deodorant|echantillon|sample|miniature|decant|dupe|inspired|alternative|ml sprays/i.test(`${r.title} ${path}`)) return;
+    // Déclinaison collée au nom (« Angels' Share Paradis », « … on the Rocks ») : un autre parfum
+    if (followedByOther(titleWords, nameWords, brandWords) || followedByOther(file, nameWords, brandWords)) return;
+    if (/coffret|gift|\bset\b|candle|bougie|lotion|shower|deodorant|echantillon|sample|miniature|decant|carafe|refill|recharge|body|corps|hair|cheveux|dupe|inspired|alternative|ml sprays/i.test(`${r.title} ${path}`)) return;
     let score = 1;
     if (official) score += 2; // site officiel
     if (nameInUrl) score += 1;
     if (otherConcentration) score -= 2;
     if (r.width && r.height && r.height >= r.width) score += 0.5; // cadrage portrait de flacon
     if (/box|ambi|lifestyle|model|mood|campaign|pyramide/i.test(path)) score -= 1.5; // boîte, mise en scène
-    ranked.push({ url: r.url, score, i });
+    ranked.push({ url: r.url, referer: r.source.match(/https?:\/\/\S+/)?.[0] ?? null, score, i });
   });
-  return ranked.sort((a, b) => b.score - a.score || a.i - b.i).map((r) => r.url);
+  return ranked.sort((a, b) => b.score - a.score || a.i - b.i);
+}
+
+/** Mots qui peuvent suivre le nom sans changer de parfum (« Aventus by Creed », « Aventus | Parfum »). */
+const AFTER_OK = new Set(["by", "par", "from", "chez", "x"]);
+
+/** Le mot juste après le nom désigne-t-il une déclinaison ? (mot inconnu, ni générique, ni marque, ni format) */
+function followedByOther(seq: string[], nameWords: string[], brandWords: string[]) {
+  const ws = seq.filter(Boolean);
+  for (let i = 0; i + nameWords.length <= ws.length; i++) {
+    if (!nameWords.every((w, k) => ws[i + k] === w)) continue;
+    const next = ws[i + nameWords.length];
+    if (!next) return false;
+    return !(GENERIC.has(next) || /\d/.test(next) || brandWords.includes(next) || AFTER_OK.has(next) || next.length < 2);
+  }
+  return false;
 }

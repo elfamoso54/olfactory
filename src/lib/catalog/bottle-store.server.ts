@@ -83,16 +83,24 @@ export async function hasCleanBackground(input: Buffer): Promise<boolean> {
 }
 
 /** Télécharge une image (sans la ranger). */
-export async function downloadImage(raw: string): Promise<Buffer> {
+export async function downloadImage(raw: string, referer?: string | null): Promise<Buffer> {
   const url = assertPublicHttps(raw);
-  const res = await fetch(url, {
-    headers: { Accept: "image/avif,image/webp,image/png,image/jpeg,image/*", "User-Agent": "Mozilla/5.0 (Olfactory, application personnelle)" },
-    signal: AbortSignal.timeout(12000),
-    redirect: "follow",
-    cache: "no-store",
-  }).catch(() => {
-    throw new Error("Impossible de télécharger l'image.");
-  });
+  // Certains sites de marque refusent les requêtes sans en-têtes de navigateur : on envoie ceux d'un affichage normal de la page
+  const get = (withReferer: boolean) =>
+    fetch(url, {
+      headers: {
+        Accept: "image/avif,image/webp,image/png,image/jpeg,image/*;q=0.8,*/*;q=0.5",
+        "Accept-Language": "fr-FR,fr;q=0.9,en;q=0.8",
+        "User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36",
+        ...(withReferer && referer && /^https:\/\//.test(referer) ? { Referer: referer } : {}),
+      },
+      signal: AbortSignal.timeout(12000),
+      redirect: "follow",
+      cache: "no-store",
+    });
+  let res = await get(true).catch(() => null);
+  if (!res || !res.ok) res = (await get(false).catch(() => null)) ?? res;
+  if (!res) throw new Error("Impossible de télécharger l'image.");
   if (!res.ok) throw new Error(`Le site a refusé l'image (erreur ${res.status}).`);
   const type = res.headers.get("content-type") ?? "";
   if (!type.startsWith("image/")) throw new Error("Ce lien ne pointe pas vers une image. Fais un clic droit sur la photo > « Copier l'adresse de l'image ».");
