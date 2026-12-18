@@ -79,7 +79,7 @@ const TRUSTED = [
   "bergdorfgoodman", "luckyscent", "twisted-lily", "aedes", "fragrancenet", "perfumesclub", "parfumdreams", "mytheresa",
   "lookfantastic", "feelunique", "beautysuccess", "origines-parfums", "incenza", "fragrancebuy", "essenza-nobile", "ausliebezumduft",
 ];
-const GENERIC_FILE = new Set(["live", "front", "main", "product", "packshot", "bottle", "flacon", "image", "photo", "default", "large", "zoom", "original", "white", "box", "with", "parfum", "perfume", "fragrance", "eau", "edp", "edt"]);
+const GENERIC_FILE = new Set(["live", "media", "swatch", "hero", "zoom", "detail", "pdp", "sku", "packshot", "primary", "alt", "front", "main", "product", "packshot", "bottle", "flacon", "image", "photo", "default", "large", "zoom", "original", "white", "box", "with", "parfum", "perfume", "fragrance", "eau", "edp", "edt"]);
 const isTrusted = (source: string) => {
   const s = source.toLowerCase().replace(/\s/g, "");
   return TRUSTED.some((t) => s.includes(t));
