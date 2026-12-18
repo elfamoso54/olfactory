@@ -1,6 +1,6 @@
 import "server-only";
 import { createCatalogAdminClient } from "@/lib/supabase/admin.server";
-import { pickBottleImage, type ObfProduct } from "./bottle-match";
+import { pickBottleImage, pickWebImage, type ObfProduct, type WebImage } from "./bottle-match";
 import { storeBottleFromUrl } from "./bottle-store.server";
 
 const RETRY_AFTER_MS = 30 * 24 * 3600 * 1000; // économise le quota Fragella
@@ -42,14 +42,45 @@ async function searchFragella(query: string): Promise<ObfProduct[] | null> {
   }));
 }
 
+/** Recherche d'images web : SerpApi (Google Images, 250/mois gratuits) ou Brave (crédit mensuel gratuit). */
+async function searchWebImages(query: string): Promise<WebImage[] | null> {
+  const serp = process.env.SERPAPI_KEY;
+  const brave = process.env.BRAVE_SEARCH_API_KEY;
+  if (serp) {
+    const url = new URL("https://serpapi.com/search.json");
+    url.search = new URLSearchParams({ engine: "google_images", q: query, hl: "fr", gl: "fr", api_key: serp }).toString();
+    const res = await fetch(url, { signal: AbortSignal.timeout(12000), cache: "no-store" });
+    if (!res.ok) return null;
+    const json = (await res.json()) as { images_results?: { original?: string; title?: string; source?: string; link?: string; original_width?: number; original_height?: number }[] };
+    return (json.images_results ?? []).slice(0, 30).flatMap((r) =>
+      r.original ? [{ url: r.original, title: r.title ?? "", source: `${r.source ?? ""} ${r.link ?? ""}`, width: r.original_width ?? null, height: r.original_height ?? null }] : [],
+    );
+  }
+  if (brave) {
+    const url = new URL("https://api.search.brave.com/res/v1/images/search");
+    url.search = new URLSearchParams({ q: query, count: "30", safesearch: "strict" }).toString();
+    const res = await fetch(url, { headers: { Accept: "application/json", "X-Subscription-Token": brave }, signal: AbortSignal.timeout(12000), cache: "no-store" });
+    if (!res.ok) return null;
+    const json = (await res.json()) as { results?: { title?: string; source?: string; url?: string; properties?: { url?: string; width?: number; height?: number } }[] };
+    return (json.results ?? []).flatMap((r) =>
+      r.properties?.url ? [{ url: r.properties.url, title: r.title ?? "", source: `${r.source ?? ""} ${r.url ?? ""}`, width: r.properties.width ?? null, height: r.properties.height ?? null }] : [],
+    );
+  }
+  return null;
+}
+
+export const imageSearchConfigured = () => Boolean(process.env.SERPAPI_KEY || process.env.BRAVE_SEARCH_API_KEY);
+
 /**
- * Ajoute la photo du flacon à une fiche qui n'en a pas : Open Beauty Facts (vraie photo), sinon Fragella.
+ * Ajoute la photo du flacon à une fiche qui n'en a pas : Open Beauty Facts, puis recherche d'images (vraies photos), puis Fragella (IA).
  * Un échec est mémorisé un mois pour ne pas réinterroger la base à chaque visite.
  */
 export async function ensureBottleImage(f: { id: string; brand: string; name: string; concentration: string | null }): Promise<string | null> {
   const admin = createCatalogAdminClient();
   if (!admin) return null;
-  const cacheKey = `image:${f.id}`;
+  // La clé dépend des sources actives : ajouter une clé d'API relance la recherche aussitôt
+  const sources = `${process.env.SERPAPI_KEY || process.env.BRAVE_SEARCH_API_KEY ? "w" : ""}${process.env.FRAGELLA_API_KEY ? "f" : ""}`;
+  const cacheKey = `image:${f.id}:${sources}`;
   const { data: tried } = await admin.from("search_cache").select("fetched_at").eq("provider", "img").eq("query_norm", cacheKey).maybeSingle();
   if (tried && Date.now() - new Date(tried.fetched_at).getTime() < RETRY_AFTER_MS) return null;
 
@@ -60,6 +91,31 @@ export async function ensureBottleImage(f: { id: string; brand: string; name: st
   } catch {
     return null; // réseau : on réessaiera à la prochaine visite
   }
+  let tagWeb = false;
+  if (!url) {
+    try {
+      const results = await searchWebImages(`${f.brand} ${f.name} ${f.concentration ?? ""} flacon parfum`.trim());
+      // Plusieurs candidats : on essaie le suivant si le site refuse le téléchargement
+      if (results) {
+        const tried = new Set<string>();
+        for (let i = 0; i < 3; i++) {
+          const pick = pickWebImage(results.filter((r) => !tried.has(r.url)), f);
+          if (!pick) break;
+          tried.add(pick);
+          try {
+            url = await storeBottleFromUrl(f.id, pick, "own");
+            tagWeb = true;
+            break;
+          } catch {
+            url = null;
+          }
+        }
+      }
+    } catch {
+      // recherche indisponible : on passe à la source suivante
+    }
+  }
+  if (tagWeb) return url;
   if (!url) {
     try {
       const products = await searchFragella(`${f.brand} ${f.name}`);
@@ -82,4 +138,19 @@ export async function ensureBottleImage(f: { id: string; brand: string; name: st
     await admin.from("search_cache").upsert({ provider: "img", query_norm: cacheKey, results: [], fetched_at: new Date().toISOString() });
   }
   return url;
+}
+
+/**
+ * Après la réponse (sans ralentir la page) : cherche la photo des parfums affichés qui n'en ont pas.
+ * Limité à quelques fiches par visite pour ménager les quotas gratuits.
+ */
+export async function backfillImages(ids: string[], max = 4) {
+  const unique = [...new Set(ids)].slice(0, 40);
+  if (!unique.length) return;
+  const admin = createCatalogAdminClient();
+  if (!admin) return;
+  const { data } = await admin.from("fragrances").select("id, name, concentration, brand:brands(name)").in("id", unique).is("image_url", null).limit(max);
+  for (const f of data ?? []) {
+    await ensureBottleImage({ id: f.id, name: f.name, concentration: f.concentration, brand: (f.brand as unknown as { name: string }).name }).catch(() => null);
+  }
 }

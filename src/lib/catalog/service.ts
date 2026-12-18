@@ -1,4 +1,5 @@
 import "server-only";
+import { after } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { createCatalogAdminClient } from "@/lib/supabase/admin.server";
 import { activeProviders, getProvider } from "./providers";
@@ -199,6 +200,8 @@ export async function importFragrance(providerId: string, externalId: string): P
     })
     .throwOnError();
 
+  // La photo du flacon est cherchée juste après, sans faire attendre l'ouverture de la fiche
+  after(() => import("./bottle-image.server").then((m) => m.backfillImages([fragranceId], 1)).catch(() => undefined));
   return { id: fragranceId, slug };
 }
 

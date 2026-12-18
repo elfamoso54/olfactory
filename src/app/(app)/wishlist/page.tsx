@@ -1,13 +1,15 @@
 import { Suspense } from "react";
+import { after } from "next/server";
+import { backfillImages } from "@/lib/catalog/bottle-image.server";
 import Link from "next/link";
 import { Heart, Plus } from "lucide-react";
 import { PageHeader } from "@/components/ui/page-header";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Button } from "@/components/ui/button";
 import { Segmented } from "@/components/ui/segmented";
-import { Stat } from "@/components/ui/stat";
+import { Stat, StatRow } from "@/components/ui/stat";
 import { Skeleton } from "@/components/ui/skeleton";
-import { BottleImage } from "@/features/discover/bottle-image";
+import { FragranceTile, TileBadge, TileGrid } from "@/features/discover/fragrance-tile";
 import { budgetPrice, listWishes, sortWishes, type Wish } from "@/features/wishlist/queries";
 import { eur, frDate } from "@/lib/form";
 
@@ -20,6 +22,7 @@ export default function WishlistPage({ searchParams }: { searchParams: Promise<{
   return (
     <>
       <PageHeader
+        eyebrow="Ma sélection"
         title="Envies"
         action={
           <Button asChild size="sm">
@@ -40,6 +43,7 @@ async function Wishes({ searchParams }: { searchParams: Promise<{ sort?: string 
   const { sort: s } = await searchParams;
   const sort = (s && s in SORTS ? s : "priority") as keyof typeof SORTS;
   const all = await listWishes();
+  after(() => backfillImages(all.map((w) => w.fragrance_id).filter((x): x is string => Boolean(x))));
   if (!all.length) {
     return (
       <EmptyState
@@ -62,30 +66,30 @@ async function Wishes({ searchParams }: { searchParams: Promise<{ sort?: string 
 
   return (
     <>
-      <section className="mb-8 grid grid-cols-2 gap-3 sm:grid-cols-3">
+      <StatRow className="mb-10">
         <Stat label="Envies" value={active.length} />
-        <Stat label="Budget total" value={eur(total)} hint={priced.length < active.length ? `${active.length - priced.length} sans prix` : "prix souhaité, sinon indicatif"} />
+        <Stat label="Budget" value={eur(total)} hint={priced.length < active.length ? `${active.length - priced.length} sans prix` : "prix souhaité, sinon indicatif"} />
         <Stat label="Achetées" value={bought.length} />
-      </section>
+      </StatRow>
 
-      <div className="mb-4">
+      <div className="mb-8">
         <Segmented label="Tri" value={sort} options={Object.entries(SORTS).map(([value, label]) => ({ value, label }))} hrefFor={(v) => `/wishlist?sort=${v}`} />
       </div>
 
       {active.length ? (
-        <ul className="divide-y divide-border border-y border-border">
-          {active.map((w) => (
-            <WishRow key={w.id} w={w} />
+        <TileGrid>
+          {active.map((w, i) => (
+            <WishTile key={w.id} w={w} index={i} />
           ))}
-        </ul>
+        </TileGrid>
       ) : (
         <p className="py-8 text-center text-sm text-muted">Toutes tes envies ont été achetées.</p>
       )}
 
       {bought.length ? (
         <section className="mt-12">
-          <h2 className="mb-3 section-title">Achetées</h2>
-          <ul className="divide-y divide-border border-y border-border">
+          <h2 className="mb-4 font-serif text-2xl">Déjà adoptées</h2>
+          <ul className="divide-y divide-border rounded-[2px] bg-surface-muted px-4">
             {bought.map((w) => (
               <li key={w.id} className="flex items-center justify-between gap-3 py-3 text-sm">
                 <span className="min-w-0 truncate">
@@ -107,35 +111,30 @@ async function Wishes({ searchParams }: { searchParams: Promise<{ sort?: string 
   );
 }
 
-function WishRow({ w }: { w: Wish }) {
+function WishTile({ w, index }: { w: Wish; index: number }) {
   const f = w.fragrance;
   const buy = new URLSearchParams({ wish: w.id });
   if (w.fragrance_id) buy.set("fragrance", w.fragrance_id);
   if (w.manual_fragrance_id) buy.set("manual", w.manual_fragrance_id);
   const price = budgetPrice(w);
   if (price !== null) buy.set("price", String(price));
+  const prices = [w.target_price !== null ? `Souhaité ${eur(w.target_price)}` : null, w.indicative_price !== null ? `Indicatif ${eur(w.indicative_price)}` : null].filter(Boolean).join(" · ");
 
   return (
-    <li className="grid grid-cols-[4rem_1fr] gap-4 py-4">
-      <BottleImage src={f.imageUrl} alt={f.name} sizes="64px" />
-      <div className="min-w-0">
-        <div className="flex items-start justify-between gap-3">
-          <Link href={`/wishlist/${w.id}`} className="min-w-0">
-            <span className="block text-[11px] uppercase tracking-[0.14em] text-muted">{f.brand}</span>
-            <span className="block truncate font-serif text-lg font-normal">{f.name}</span>
-          </Link>
-          <span className={w.priority === 1 ? "shrink-0 text-xs font-semibold" : "shrink-0 text-xs text-muted"}>{PRIORITY[w.priority]}</span>
-        </div>
-        <p className="tabular mt-1 text-xs text-muted">
-          {w.indicative_price !== null ? `Indicatif ${eur(w.indicative_price)}` : "Prix indicatif non renseigné"}
-          {w.target_price !== null ? ` · Souhaité ${eur(w.target_price)}` : ""}
-          {` · ajouté le ${frDate(w.created_at)}`}
-        </p>
-        {w.comment ? <p className="mt-1 line-clamp-2 text-sm">{w.comment}</p> : null}
-        <Link href={`/collection/new?${buy}`} className="mt-2 inline-block text-sm text-foreground underline decoration-border underline-offset-4 hover:decoration-foreground">
-          Je l&apos;ai acheté → ajouter à ma collection
-        </Link>
-      </div>
+    <li>
+      <FragranceTile
+        href={`/wishlist/${w.id}`}
+        name={f.name}
+        brand={f.brand}
+        imageUrl={f.imageUrl}
+        index={index}
+        badge={<TileBadge tone={w.priority === 1 ? "accent" : "light"}>{PRIORITY[w.priority]}</TileBadge>}
+        meta={prices || "Prix non renseigné"}
+        footer={w.comment ? <p className="mt-1.5 line-clamp-2 font-serif text-[13px] italic text-muted">« {w.comment} »</p> : null}
+      />
+      <Link href={`/collection/new?${buy}`} className="mt-2.5 inline-flex text-[11px] font-semibold uppercase tracking-[0.14em] text-accent hover:underline">
+        Je l&apos;ai acheté →
+      </Link>
     </li>
   );
 }

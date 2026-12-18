@@ -21,7 +21,9 @@ Dans `.env.local` (local) et dans Vercel (production) :
 | `SUPABASE_SECRET_KEY` (ou `SUPABASE_SERVICE_ROLE_KEY`) | clé secret (serveur uniquement) |
 | `ALLOWED_EMAILS` | ton adresse e-mail (bloque toute autre inscription) |
 | `NOTEBOXD_API_KEY` | optionnel |
-| `FRAGELLA_API_KEY` | optionnel : images de flacons (générées par IA, quota gratuit mensuel) |
+| `SERPAPI_KEY` | recommandé : vraies photos de flacons automatiques (Google Images, 250/mois gratuits) |
+| `BRAVE_SEARCH_API_KEY` | alternative à SerpApi |
+| `FRAGELLA_API_KEY` | optionnel : images générées par IA, ~20/mois |
 
 ## 3. Vercel (hébergement)
 

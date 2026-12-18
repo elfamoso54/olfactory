@@ -33,3 +33,24 @@ describe("pickBottleImage (autre source)", () => {
     expect(pickBottleImage(p, t, /^https:\/\//)).toBe("https://cdn.example.com/a.webp");
   });
 });
+
+import { pickWebImage } from "./bottle-match";
+
+describe("pickWebImage", () => {
+  const t = { brand: "Maison Crivelli", name: "Hibiscus Mahajád", concentration: "EDP" };
+  it("préfère le site de la marque et refuse coffrets et déclinaisons", () => {
+    const url = pickWebImage(
+      [
+        { url: "https://shop.example/coffret.jpg", title: "Coffret Hibiscus Mahajád Maison Crivelli", source: "shop.example", width: 800, height: 800 },
+        { url: "https://shop.example/elixir.jpg", title: "Hibiscus Mahajád Elixir - Maison Crivelli", source: "shop.example", width: 800, height: 800 },
+        { url: "https://retail.example/a.jpg", title: "Maison Crivelli Hibiscus Mahajád Eau de Parfum 50ml", source: "retail.example", width: 900, height: 900 },
+        { url: "https://www.maisoncrivelli.com/img/hibiscus-mahajad.png", title: "Hibiscus Mahajád", source: "maisoncrivelli.com", width: 1000, height: 1200 },
+      ],
+      t,
+    );
+    expect(url).toBe("https://www.maisoncrivelli.com/img/hibiscus-mahajad.png");
+  });
+  it("rend null si le nom manque", () => {
+    expect(pickWebImage([{ url: "https://x.example/a.jpg", title: "Maison Crivelli Oud Maracuja", source: "x.example" }], t)).toBeNull();
+  });
+});

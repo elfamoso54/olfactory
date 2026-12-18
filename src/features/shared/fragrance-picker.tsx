@@ -3,10 +3,11 @@
 import { useEffect, useRef, useState } from "react";
 import { Check, Loader2, PenLine, Search, X } from "lucide-react";
 import { Input } from "@/components/ui/input";
+import { BottleImage } from "@/features/discover/bottle-image";
 import { cn } from "@/lib/utils";
 
-type Hit = { key: string; label: string; brand: string; meta: string; kind: "catalog" | "manual_ref" | "remote"; id?: string; provider?: string; externalId?: string };
-export type PickerInitial = { id: string; name: string; brand: string; manual?: boolean } | null;
+type Hit = { key: string; label: string; brand: string; meta: string; kind: "catalog" | "manual_ref" | "remote"; id?: string; provider?: string; externalId?: string; imageUrl?: string | null };
+export type PickerInitial = { id: string; name: string; brand: string; manual?: boolean; imageUrl?: string | null } | null;
 
 /**
  * Choix d'un parfum en trois façons : catalogue local, sources externes, saisie manuelle.
@@ -18,7 +19,7 @@ export function FragrancePicker({ initial = null, autoFocus = false }: { initial
   const [status, setStatus] = useState<"idle" | "loading" | "error">("idle");
   const [errors, setErrors] = useState<string[]>([]);
   const [picked, setPicked] = useState<Hit | null>(
-    initial ? { key: initial.id, label: initial.name, brand: initial.brand, meta: "", kind: initial.manual ? "manual_ref" : "catalog", id: initial.id } : null,
+    initial ? { key: initial.id, label: initial.name, brand: initial.brand, meta: "", kind: initial.manual ? "manual_ref" : "catalog", id: initial.id, imageUrl: initial.imageUrl ?? null } : null,
   );
   const [manual, setManual] = useState(false);
   const controller = useRef<AbortController | null>(null);
@@ -33,12 +34,12 @@ export function FragrancePicker({ initial = null, autoFocus = false }: { initial
         const res = await fetch(`/api/catalog/search?q=${encodeURIComponent(query)}`, { signal: controller.current.signal });
         if (!res.ok) throw new Error();
         const data = (await res.json()) as {
-          local: { id: string; name: string; brand: string; year: number | null; family: string | null }[];
+          local: { id: string; name: string; brand: string; year: number | null; family: string | null; imageUrl: string | null }[];
           remote: { provider: string; externalId: string; name: string; brand: string; year: number | null; family: string | null }[];
           errors: string[];
         };
         setHits([
-          ...data.local.map((h) => ({ key: `c:${h.id}`, label: h.name, brand: h.brand, meta: [h.family, h.year].filter(Boolean).join(" · "), kind: "catalog" as const, id: h.id })),
+          ...data.local.map((h) => ({ key: `c:${h.id}`, label: h.name, brand: h.brand, meta: [h.family, h.year].filter(Boolean).join(" · "), kind: "catalog" as const, id: h.id, imageUrl: h.imageUrl })),
           ...data.remote.map((h) => ({
             key: `r:${h.provider}:${h.externalId}`,
             label: h.name,
@@ -60,13 +61,15 @@ export function FragrancePicker({ initial = null, autoFocus = false }: { initial
 
   if (picked) {
     return (
-      <div className="flex items-center justify-between gap-3 border-y border-border py-4">
+      <div className="animate-rise flex items-center gap-4 rounded-[2px] bg-surface-muted p-3 pr-2">
         <HiddenPick hit={picked} />
-        <div className="min-w-0">
-          <p className="text-[11px] uppercase tracking-[0.14em] text-muted">{picked.brand}</p>
-          <p className="truncate font-serif text-xl font-normal">{picked.label}</p>
+        <BottleImage src={picked.imageUrl ?? null} alt={picked.label} name={picked.label} brand={picked.brand} label="mono" sizes="80px" className="w-20 shrink-0 bg-surface" />
+        <div className="min-w-0 flex-1">
+          <p className="eyebrow truncate text-accent">{picked.brand}</p>
+          <p className="mt-1 font-serif text-2xl leading-tight">{picked.label}</p>
+          {picked.meta ? <p className="mt-1 text-xs text-muted">{picked.meta}</p> : null}
         </div>
-        <button type="button" onClick={() => setPicked(null)} className="shrink-0 p-2 text-muted hover:opacity-70" aria-label="Changer de parfum">
+        <button type="button" onClick={() => setPicked(null)} className="flex size-10 shrink-0 items-center justify-center rounded-full text-muted hover:bg-surface hover:text-foreground" aria-label="Changer de parfum">
           <X className="size-4" />
         </button>
       </div>
@@ -75,8 +78,9 @@ export function FragrancePicker({ initial = null, autoFocus = false }: { initial
 
   if (manual) {
     return (
-      <fieldset className="space-y-3 border-y border-border py-4">
-        <legend className="px-1 text-sm font-medium">Saisie manuelle</legend>
+      <fieldset className="space-y-3 rounded-[2px] bg-surface-muted p-4">
+        <legend className="sr-only">Saisie manuelle</legend>
+        <p className="font-serif text-xl">Saisie manuelle</p>
         <input type="hidden" name="pick_kind" value="manual" />
         <Input name="manual_name" placeholder="Nom du parfum" required autoFocus defaultValue={query} />
         <Input name="manual_brand" placeholder="Marque" required />
@@ -95,27 +99,29 @@ export function FragrancePicker({ initial = null, autoFocus = false }: { initial
   return (
     <div>
       <div className="relative">
-        <Search className="pointer-events-none absolute left-4 top-1/2 size-5 -translate-y-1/2 text-muted" strokeWidth={1.5} aria-hidden />
+        <Search className="pointer-events-none absolute left-5 top-1/2 size-5 -translate-y-1/2 text-muted" strokeWidth={1.5} aria-hidden />
         <Input
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           autoFocus={autoFocus}
           placeholder="Nom du parfum ou marque…"
           aria-label="Rechercher le parfum"
-          className="h-12 pl-12"
+          enterKeyHint="search"
+          className="h-14 rounded-full pl-13 text-base"
         />
         {status === "loading" ? <Loader2 className="absolute right-4 top-1/2 size-4 -translate-y-1/2 animate-spin text-muted" aria-label="Recherche…" /> : null}
       </div>
       {status === "error" ? <p className="mt-3 text-sm text-danger">Recherche indisponible. Réessaie ou saisis le parfum à la main.</p> : null}
       {errors.length ? <p className="mt-3 text-xs text-muted">{errors.join(" · ")}</p> : null}
       {hits.length > 0 && query.trim().length >= 2 ? (
-        <ul className="mt-3 max-h-80 divide-y divide-border overflow-y-auto border border-border bg-background" role="listbox" aria-label="Résultats">
+        <ul className="animate-rise mt-3 max-h-[22rem] divide-y divide-border overflow-y-auto rounded-[2px] border border-border bg-surface shadow-soft" role="listbox" aria-label="Résultats">
           {hits.map((h) => (
             <li key={h.key} role="option" aria-selected={false}>
-              <button type="button" onClick={() => setPicked(h)} className="flex w-full items-center justify-between gap-3 px-4 py-3 text-left hover:opacity-70">
-                <span className="min-w-0">
-                  <span className="block text-[11px] uppercase tracking-[0.14em] text-muted">{h.brand}</span>
-                  <span className="block truncate font-medium">{h.label}</span>
+              <button type="button" onClick={() => setPicked(h)} className="flex w-full items-center gap-3 px-3 py-2.5 text-left transition-colors hover:bg-surface-muted">
+                <BottleImage src={h.imageUrl ?? null} alt="" name={h.label} brand={h.brand} label="mono" sizes="48px" className="w-12 shrink-0" />
+                <span className="min-w-0 flex-1">
+                  <span className="eyebrow block truncate text-muted">{h.brand}</span>
+                  <span className="block truncate font-serif text-[17px]">{h.label}</span>
                   {h.meta ? <span className="block text-xs text-muted">{h.meta}</span> : null}
                 </span>
                 {h.kind === "catalog" ? <Check className="size-4 shrink-0 text-decorative" aria-label="Déjà dans ton catalogue" /> : null}

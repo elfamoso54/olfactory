@@ -17,12 +17,12 @@ export function EntryForm({ entry, action, knownTags }: { entry: JournalEntry; a
     <form action={formAction} className="space-y-8">
       <RatingInput name="overall_rating" label="Note globale" size="lg" defaultValue={entry.overall_rating} />
 
-      <details className="group border-y border-border" open={filled > 0}>
-        <summary className="flex cursor-pointer list-none items-center justify-between p-5 text-sm font-medium">
-          Critères détaillés
-          <span className="text-xs font-normal text-muted">{filled ? `${filled} / 9 renseignés` : "facultatifs"}</span>
+      <details className="group rounded-[2px] border border-border bg-surface" open={filled > 0}>
+        <summary className="flex cursor-pointer list-none items-center justify-between p-5">
+          <span className="font-serif text-xl">Critères détaillés</span>
+          <span className="text-xs text-muted">{filled ? `${filled} / 9 renseignés` : "facultatifs"} <span className="ml-1 inline-block transition-transform group-open:rotate-180">⌄</span></span>
         </summary>
-        <div className="space-y-5 px-5 pb-5">
+        <div className="space-y-4 px-5 pb-6">
           <p className="text-xs text-muted">Chaque critère est indépendant et la note globale n&apos;en est pas la moyenne.</p>
           {CRITERIA_KEYS.map((k) => (
             <RatingInput key={k} name={`c_${k}`} label={CRITERIA[k]} defaultValue={entry.ratings[k] ?? null} />
@@ -79,7 +79,7 @@ export function EntryForm({ entry, action, knownTags }: { entry: JournalEntry; a
       </Field>
 
       <label className="flex items-center gap-3 text-sm">
-        <input type="checkbox" name="to_revisit" defaultChecked={entry.to_revisit} className="size-4 accent-[var(--accent)]" />
+        <input type="checkbox" name="to_revisit" defaultChecked={entry.to_revisit} className="size-5 rounded-[2px] accent-[var(--accent)]" />
         À retrouver / retester plus tard
       </label>
 
@@ -88,7 +88,11 @@ export function EntryForm({ entry, action, knownTags }: { entry: JournalEntry; a
         <Button type="submit" size="lg" disabled={pending}>
           {pending ? "Enregistrement…" : "Enregistrer"}
         </Button>
-        {state.saved && !pending ? <span role="status" className="text-sm text-muted">Enregistré</span> : null}
+        {state.saved && !pending ? (
+          <span role="status" key={state.savedAt} className="animate-rise text-sm text-accent">
+            ✓ Enregistré
+          </span>
+        ) : null}
       </div>
     </form>
   );

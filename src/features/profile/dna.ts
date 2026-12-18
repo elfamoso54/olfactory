@@ -148,3 +148,18 @@ export function yearRecap(tests: RatedTest[], bottleDates: string[], year: numbe
     season: [...seasons.entries()].sort((a, b) => b[1] - a[1])[0]?.[0] ?? null,
   };
 }
+
+/** Note moyenne par mois (essais notés seulement), du plus ancien au plus récent, sur les 12 derniers mois actifs. */
+export function monthlyRatings(tests: { rating: number | null; testedOn: string }[], months = 12) {
+  const m = new Map<string, { sum: number; n: number }>();
+  for (const t of tests) {
+    if (t.rating === null) continue;
+    const k = t.testedOn.slice(0, 7);
+    const cur = m.get(k) ?? { sum: 0, n: 0 };
+    m.set(k, { sum: cur.sum + t.rating, n: cur.n + 1 });
+  }
+  return [...m.entries()]
+    .sort((a, b) => a[0].localeCompare(b[0]))
+    .slice(-months)
+    .map(([month, { sum, n }]) => ({ month, average: sum / n, count: n }));
+}

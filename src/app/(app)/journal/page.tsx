@@ -1,4 +1,6 @@
 import { Suspense } from "react";
+import { after } from "next/server";
+import { backfillImages } from "@/lib/catalog/bottle-image.server";
 import Link from "next/link";
 import { Footprints, NotebookPen, Plus, SlidersHorizontal } from "lucide-react";
 import { PageHeader } from "@/components/ui/page-header";
@@ -20,6 +22,7 @@ export default function JournalPage({ searchParams }: { searchParams: Promise<Pa
   return (
     <>
       <PageHeader
+        eyebrow="Scent journal"
         title="Journal"
         action={
           <Button asChild size="sm">
@@ -29,12 +32,15 @@ export default function JournalPage({ searchParams }: { searchParams: Promise<Pa
           </Button>
         }
       />
-      <Link href="/journal/walks" className="mb-8 flex h-14 items-center justify-between border-y border-border text-[15px] hover:opacity-70">
-        <span className="flex items-center gap-3">
-          <Footprints className="size-[18px]" strokeWidth={1.25} aria-hidden />
-          Balades olfactives
+      <Link href="/journal/walks" className="group mb-10 flex items-center justify-between gap-4 rounded-[2px] bg-[#382a24] px-6 py-6 text-[#f5f1e9] transition-transform hover:-translate-y-0.5">
+        <span className="flex items-center gap-4">
+          <Footprints className="size-6 opacity-80" strokeWidth={1.1} aria-hidden />
+          <span>
+            <span className="block font-serif text-2xl">Balades olfactives</span>
+            <span className="mt-0.5 block text-xs opacity-70">Une tournée de parfumeries, tous tes essais réunis.</span>
+          </span>
         </span>
-        <span aria-hidden className="text-muted">→</span>
+        <span aria-hidden className="text-xl transition-transform group-hover:translate-x-1">→</span>
       </Link>
       <Suspense fallback={<Skeleton className="h-64 w-full" />}>
         <Entries searchParams={searchParams} />
@@ -46,6 +52,7 @@ export default function JournalPage({ searchParams }: { searchParams: Promise<Pa
 async function Entries({ searchParams }: { searchParams: Promise<Params> }) {
   const params = await searchParams;
   const all = await listJournal();
+  after(() => backfillImages(all.map((e) => e.fragrance_id).filter((x): x is string => Boolean(x))));
   if (!all.length) {
     return (
       <EmptyState
@@ -71,14 +78,14 @@ async function Entries({ searchParams }: { searchParams: Promise<Params> }) {
   return (
     <>
       <FilterPanel filters={filters} count={n} brands={brands} families={families} occasions={occasions} />
-      <p className="mb-2 mt-6 text-sm text-muted">
+      <p className="mb-4 mt-8 text-sm text-muted">
         {rows.length} découverte{rows.length > 1 ? "s" : ""}
         {n ? ` sur ${all.length}` : ""}
       </p>
       {rows.length ? (
-        <ul className="divide-y divide-border border-y border-border">
-          {rows.map((e) => (
-            <li key={e.id}>
+        <ul className="space-y-2">
+          {rows.map((e, i) => (
+            <li key={e.id} className="animate-rise" style={{ "--i": i } as React.CSSProperties}>
               <EntryCard e={e} />
             </li>
           ))}
@@ -92,14 +99,14 @@ async function Entries({ searchParams }: { searchParams: Promise<Params> }) {
 
 function FilterPanel({ filters: f, count, brands, families, occasions }: { filters: JournalFilters; count: number; brands: string[]; families: string[]; occasions: string[] }) {
   return (
-    <details className="border-y border-border" open={count > 0}>
-      <summary className="flex cursor-pointer list-none items-center justify-between p-4 text-sm">
+    <details className="group rounded-[2px] border border-border bg-surface" open={count > 0}>
+      <summary className="flex h-14 cursor-pointer list-none items-center justify-between px-5 text-sm">
         <span className="flex items-center gap-2">
           <SlidersHorizontal className="size-4" aria-hidden /> Filtres
         </span>
-        {count ? <span className="bg-accent px-2 py-0.5 text-xs text-accent-foreground">{count}</span> : null}
+        {count ? <span className="flex size-6 items-center justify-center rounded-full bg-accent text-xs text-accent-foreground">{count}</span> : <span className="text-xs text-muted transition-transform group-open:rotate-180">⌄</span>}
       </summary>
-      <form action="/journal" className="grid grid-cols-2 gap-3 px-4 pb-4 sm:grid-cols-3">
+      <form action="/journal" className="grid grid-cols-2 gap-3 px-5 pb-5 sm:grid-cols-3">
         <Select name="min" defaultValue={f.minRating?.toString() ?? ""} aria-label="Note minimale">
           <option value="">Toutes les notes</option>
           {[9, 8, 7, 6, 5].map((v) => (

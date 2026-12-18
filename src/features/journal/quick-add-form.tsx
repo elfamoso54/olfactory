@@ -14,14 +14,14 @@ export function QuickAddForm({ initial = null, walkId, shops = [] }: { initial?:
   const round = state.savedAt ?? 0;
 
   return (
-    <form action={action} className="space-y-5">
+    <form action={action} className="space-y-6">
       {walkId ? <input type="hidden" name="walk_id" value={walkId} /> : null}
       {shops.length ? (
         <select
           name="place"
           defaultValue={shops.at(-1)}
           aria-label="Parfumerie"
-          className="h-12 w-full border border-border bg-transparent px-4 text-base sm:text-sm"
+          className="h-12 w-full rounded-[2px] border border-border bg-surface px-4 text-base sm:text-sm"
         >
           {shops.map((s) => (
             <option key={s}>{s}</option>
@@ -35,7 +35,11 @@ export function QuickAddForm({ initial = null, walkId, shops = [] }: { initial?:
         <RatingInput name="overall_rating" label="Note globale" size="lg" />
       </div>
       <FormError message={state.error} />
-      {state.saved && walkId ? <p className="text-sm text-muted">Ajouté. Parfum suivant ?</p> : null}
+      {state.saved && walkId ? (
+        <p key={round} className="animate-rise text-center text-sm text-accent">
+          ✓ Ajouté. Parfum suivant ?
+        </p>
+      ) : null}
       <Button type="submit" size="lg" className="w-full" disabled={pending}>
         {pending ? "Enregistrement…" : "Enregistrer"}
       </Button>

@@ -55,3 +55,50 @@ export function pickBottleImage(
   }
   return best?.url ?? null;
 }
+
+/** Résultat d'une recherche d'images sur le web. */
+export interface WebImage {
+  url: string;
+  title: string;
+  source: string; // domaine ou nom du site
+  width?: number | null;
+  height?: number | null;
+}
+
+/** Mots qui signalent une déclinaison (un autre parfum) s'ils ne sont pas dans le nom recherché. */
+const FLANKERS = new Set(
+  "intense elixir extreme absolu absolue nuit night noir black sport fraiche fresh cologne parfum extrait le leau eau privee prive royal gold platinum limited collector edition tester coffret set gift miniature mini travel deodorant deo body lotion gel shower soap candle bougie hair".split(
+    " ",
+  ),
+);
+
+/**
+ * Choisit une photo de flacon parmi des résultats web : le nom complet et la marque doivent figurer
+ * dans le titre (ou l'adresse), sans mot de déclinaison en trop ni accessoire (coffret, bougie…).
+ * Les photos du site de la marque passent en premier. Rend null plutôt qu'une photo douteuse.
+ */
+export function pickWebImage(results: WebImage[], target: { brand: string; name: string; concentration: string | null }): string | null {
+  const nameWords = words(target.name);
+  const brandWords = words(target.brand);
+  if (!nameWords.length) return null;
+  const allowedFlankers = new Set(normalize(`${target.name} ${target.concentration ?? ""}`).split(" "));
+  const brandSlug = normalize(target.brand).replace(/ /g, "");
+
+  let best: { url: string; score: number } | null = null;
+  for (const r of results) {
+    if (!/^https:\/\//.test(r.url)) continue;
+    if ((r.width && r.width < 300) || (r.height && r.height < 300)) continue;
+    const text = normalize(`${r.title} ${decodeURIComponent(r.url).replace(/[-_/.]/g, " ")}`);
+    const have = new Set(text.split(" "));
+    if (!nameWords.every((w) => have.has(w))) continue;
+    if (!brandWords.every((w) => have.has(w)) && !normalize(r.source).replace(/ /g, "").includes(brandSlug)) continue;
+    const titleWords = normalize(r.title).split(" ");
+    if (titleWords.some((w) => FLANKERS.has(w) && !allowedFlankers.has(w) && !["eau", "parfum", "le", "l", "leau"].includes(w))) continue;
+    if (/coffret|gift set|candle|bougie|body lotion|shower gel|deodorant/i.test(r.title)) continue;
+    let score = 1;
+    if (normalize(r.source).replace(/ /g, "").includes(brandSlug)) score += 2; // site officiel
+    if (r.width && r.height && r.height >= r.width) score += 0.5; // cadrage portrait de flacon
+    if (!best || score > best.score) best = { url: r.url, score };
+  }
+  return best?.url ?? null;
+}

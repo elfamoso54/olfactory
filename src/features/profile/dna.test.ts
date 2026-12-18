@@ -71,3 +71,21 @@ describe("yearRecap", () => {
     expect(r.best.map((b) => b.fragranceId)).toEqual(["a", "b"]);
   });
 });
+
+import { monthlyRatings } from "./dna";
+
+describe("monthlyRatings", () => {
+  it("fait la moyenne par mois en ignorant les essais non notés", () => {
+    expect(
+      monthlyRatings([
+        { rating: 8, testedOn: "2026-03-01" },
+        { rating: 6, testedOn: "2026-03-20" },
+        { rating: null, testedOn: "2026-04-02" },
+        { rating: 9, testedOn: "2026-01-05" },
+      ]),
+    ).toEqual([
+      { month: "2026-01", average: 9, count: 1 },
+      { month: "2026-03", average: 7, count: 2 },
+    ]);
+  });
+});

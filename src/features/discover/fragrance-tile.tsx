@@ -13,6 +13,7 @@ export function FragranceTile({
   badge,
   index = 0,
   size = "md",
+  footer,
 }: {
   href: string;
   name: string;
@@ -23,6 +24,7 @@ export function FragranceTile({
   badge?: React.ReactNode;
   index?: number;
   size?: "md" | "lg";
+  footer?: React.ReactNode;
 }) {
   return (
     <Link href={href} prefetch={prefetch} className="animate-rise group block focus-visible:outline-none" style={{ "--i": index } as React.CSSProperties}>
@@ -33,6 +35,7 @@ export function FragranceTile({
       <p className="eyebrow mt-3.5 truncate text-muted">{brand}</p>
       <p className={cn("mt-1 font-serif leading-snug transition-colors group-hover:text-accent", size === "lg" ? "text-2xl" : "text-[1.15rem]")}>{name}</p>
       {meta ? <p className="mt-1 line-clamp-2 text-xs text-muted">{meta}</p> : null}
+      {footer}
     </Link>
   );
 }
@@ -52,4 +55,16 @@ export function TileBadge({ children, tone = "light" }: { children: React.ReactN
 
 export function TileGrid({ children, className }: { children: React.ReactNode; className?: string }) {
   return <ul className={cn("grid grid-cols-2 gap-x-4 gap-y-9 sm:grid-cols-3 md:gap-x-6 lg:grid-cols-4", className)}>{children}</ul>;
+}
+
+/** Niveau restant dans le flacon (donnée saisie par toi). */
+export function LevelBar({ pct }: { pct: number }) {
+  return (
+    <span className="mt-2.5 flex items-center gap-2" aria-label={`${pct} % restant`}>
+      <span className="h-[3px] flex-1 rounded-full bg-border">
+        <span className="block h-full rounded-full bg-accent" style={{ width: `${pct}%` }} />
+      </span>
+      <span className="tabular text-[11px] text-muted">{pct} %</span>
+    </span>
+  );
 }
