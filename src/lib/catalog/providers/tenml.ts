@@ -1,5 +1,5 @@
 import { emptyNotes, type FragranceProvider, type ProviderFragrance, type ProviderSimilar, type SearchHit } from "../types";
-import { cleanName, normalizeConcentration } from "../normalize";
+import { cleanName, normalizeConcentration, toYear } from "../normalize";
 import { fetchJson, first, list, names, obj, str } from "./http";
 
 /**
@@ -30,7 +30,7 @@ export function parseTenmlSearch(json: unknown): SearchHit[] {
       const name = str(r?.name);
       const brand = str(r?.house);
       if (!externalId || !name || !brand) return null;
-      return { provider: "tenml", externalId, name: cleanName(name, brand), brand, family: str(r?.family), year: null, imageUrl: null };
+      return { provider: "tenml", externalId, name: cleanName(name, brand), brand, family: str(r?.family), year: toYear(r?.year), imageUrl: null };
     })
     .filter((h): h is SearchHit => h !== null);
 }
@@ -63,7 +63,7 @@ export function parseTenmlPerfume(externalId: string, json: unknown): ProviderFr
     confidence: "community",
     name: split.name,
     brand,
-    year: null,
+    year: toYear(p.year),
     concentration: normalizeConcentration(str(p.concentration)) ?? split.concentration,
     gender: str(p.gender),
     family: str(p.family),

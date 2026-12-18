@@ -7,8 +7,8 @@ export default function manifest(): MetadataRoute.Manifest {
     description: "Discover. Collect. Experience.",
     start_url: "/",
     display: "standalone",
-    background_color: "#ffffff",
-    theme_color: "#ffffff",
+    background_color: "#faf8f4",
+    theme_color: "#faf8f4",
     lang: "fr",
     icons: [
       { src: "/icons/icon-192.png", sizes: "192x192", type: "image/png" },

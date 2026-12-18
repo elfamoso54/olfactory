@@ -1,10 +1,10 @@
 "use client";
 
 import { usePathname } from "next/navigation";
-import { BottomLinks, SidebarLinks } from "./nav-lists";
+import { BottomLinks, TopLinks } from "./nav-lists";
 
-export function ActiveSidebarLinks() {
-  return <SidebarLinks pathname={usePathname()} />;
+export function ActiveTopLinks() {
+  return <TopLinks pathname={usePathname()} />;
 }
 
 export function ActiveBottomLinks() {

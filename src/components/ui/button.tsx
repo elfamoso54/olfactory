@@ -4,20 +4,21 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/utils";
 
 const buttonVariants = cva(
-  "inline-flex items-center justify-center gap-2 whitespace-nowrap text-sm font-medium transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:pointer-events-none disabled:opacity-50 [&_svg]:size-4 [&_svg]:shrink-0",
+  "inline-flex select-none items-center justify-center gap-2 whitespace-nowrap rounded-[2px] text-[12px] font-semibold uppercase tracking-[0.14em] transition-[background-color,color,border-color,opacity,transform] duration-200 ease-[var(--ease-out-soft)] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:pointer-events-none disabled:opacity-50 [&_svg]:size-4 [&_svg]:shrink-0",
   {
     variants: {
       variant: {
-        primary: "bg-accent text-accent-foreground hover:opacity-85",
-        secondary: "border border-foreground text-foreground hover:bg-foreground hover:text-background",
-        ghost: "text-muted hover:text-foreground",
-        link: "text-foreground underline underline-offset-4 decoration-border hover:decoration-foreground",
+        primary: "bg-accent text-accent-foreground hover:brightness-110",
+        dark: "bg-foreground text-background hover:opacity-90",
+        secondary: "border border-border-strong bg-surface/60 text-foreground hover:border-foreground",
+        ghost: "text-muted normal-case tracking-normal text-sm font-normal hover:text-foreground",
+        link: "normal-case tracking-normal text-sm font-normal text-foreground underline underline-offset-4 decoration-border-strong hover:decoration-accent",
       },
       size: {
-        sm: "h-9 px-3 text-[13px]",
+        sm: "h-9 px-4",
         md: "h-11 px-5",
-        lg: "h-12 px-6",
-        icon: "size-11",
+        lg: "h-12 px-7",
+        icon: "size-11 tracking-normal",
       },
     },
     defaultVariants: { variant: "primary", size: "md" },

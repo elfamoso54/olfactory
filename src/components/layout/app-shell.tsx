@@ -1,38 +1,71 @@
 import { Suspense } from "react";
 import Link from "next/link";
+import { Heart, Search, UserRound } from "lucide-react";
 import { ThemeToggle } from "./theme-toggle";
-import { BottomLinks, SidebarLinks } from "./nav-lists";
-import { ActiveBottomLinks, ActiveSidebarLinks } from "./active-nav";
+import { BottomLinks, TopLinks } from "./nav-lists";
+import { ActiveBottomLinks, ActiveTopLinks } from "./active-nav";
+
+function Wordmark({ className = "" }: { className?: string }) {
+  return (
+    <Link href="/" className={`font-serif text-[1.35rem] tracking-[0.28em] ${className}`} aria-label="Olfactory, accueil">
+      OLFACTORY
+    </Link>
+  );
+}
+
+const iconBtn = "flex size-10 items-center justify-center rounded-full text-foreground transition-colors hover:bg-surface-muted";
 
 export function AppShell({ children }: { children: React.ReactNode }) {
   return (
-    <div className="min-h-dvh md:pl-60">
-      {/* Barre latérale — ordinateur */}
-      <aside className="fixed inset-y-0 left-0 hidden w-60 flex-col border-r border-border bg-background px-6 py-8 md:flex">
-        <Link href="/" className="mb-1 text-[11px] font-semibold tracking-[0.32em]">
-          OLFACTORY
-        </Link>
-        <p className="mb-10 mt-2 text-xs text-muted">Discover. Collect. Experience.</p>
-        <Link
-          href="/journal/new"
-          className="mb-10 inline-flex h-11 items-center justify-center bg-accent text-sm font-medium text-accent-foreground transition-opacity hover:opacity-85"
-        >
-          Noter un essai
-        </Link>
-        <Suspense fallback={<SidebarLinks pathname="" />}>
-          <ActiveSidebarLinks />
-        </Suspense>
-        <div className="mt-auto">
-          <ThemeToggle />
+    <div className="min-h-dvh">
+      {/* En-tête — ordinateur */}
+      <header className="sticky top-0 z-40 hidden border-b border-border bg-background/85 backdrop-blur-md md:block">
+        <div className="mx-auto grid h-[72px] max-w-6xl grid-cols-[1fr_auto_1fr] items-center px-10">
+          <nav aria-label="Navigation principale">
+            <Suspense fallback={<TopLinks pathname="" />}>
+              <ActiveTopLinks />
+            </Suspense>
+          </nav>
+          <Wordmark />
+          <div className="flex items-center justify-end gap-1">
+            <Link href="/search" className={iconBtn} aria-label="Rechercher">
+              <Search className="size-[19px]" strokeWidth={1.4} />
+            </Link>
+            <div className="[&>button]:size-10 [&>button]:justify-center [&>button]:rounded-full [&>button]:p-0 [&>button]:text-foreground [&>button:hover]:bg-surface-muted [&>button>span]:sr-only">
+              <ThemeToggle />
+            </div>
+            <Link href="/profile" className={iconBtn} aria-label="Profil">
+              <UserRound className="size-[19px]" strokeWidth={1.4} />
+            </Link>
+            <Link
+              href="/journal/new"
+              className="ml-3 inline-flex h-10 items-center rounded-[2px] bg-accent px-5 text-[11.5px] font-semibold uppercase tracking-[0.14em] text-accent-foreground transition hover:brightness-110"
+            >
+              Noter un essai
+            </Link>
+          </div>
         </div>
-      </aside>
+      </header>
 
-      <main className="mx-auto w-full max-w-5xl px-6 pb-28 pt-6 md:px-12 md:pb-16 md:pt-12">{children}</main>
+      {/* En-tête — mobile */}
+      <header className="sticky top-0 z-40 border-b border-border/70 bg-background/85 pt-[env(safe-area-inset-top)] backdrop-blur-md md:hidden">
+        <div className="flex h-14 items-center justify-between px-3">
+          <Link href="/wishlist" className={iconBtn} aria-label="Envies">
+            <Heart className="size-[20px]" strokeWidth={1.4} />
+          </Link>
+          <Wordmark className="text-[1.05rem]" />
+          <Link href="/search" className={iconBtn} aria-label="Rechercher">
+            <Search className="size-[20px]" strokeWidth={1.4} />
+          </Link>
+        </div>
+      </header>
 
-      {/* Barre inférieure — mobile */}
+      <main className="animate-page mx-auto w-full max-w-6xl px-5 pb-32 pt-7 md:px-10 md:pb-20 md:pt-12">{children}</main>
+
+      {/* Barre d'onglets — mobile */}
       <nav
         aria-label="Navigation principale"
-        className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-background pb-[env(safe-area-inset-bottom)] md:hidden"
+        className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-background/90 pb-[env(safe-area-inset-bottom)] backdrop-blur-md md:hidden"
       >
         <Suspense fallback={<BottomLinks pathname="" />}>
           <ActiveBottomLinks />

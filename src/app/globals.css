@@ -2,50 +2,65 @@
 
 @custom-variant dark (&:where(.dark, .dark *));
 
-/* Olfactory design tokens — see docs/design-system.md */
+/*
+ * Olfactory — direction « Maison » : ivoire, brun profond, bordeaux.
+ * Contrastes vérifiés sur --background : foreground 13:1, muted 5.6:1, accent 8.9:1.
+ */
 :root {
-  --background: #ffffff;
+  --background: #faf8f4;      /* blanc cassé */
   --surface: #ffffff;
-  --surface-muted: #f4f4f4;
-  --border: #e6e6e6;          /* filets */
-  --foreground: #111111;      /* encre — 18.9:1 */
-  --muted: #6e6e6e;           /* gris — 5.1:1 */
-  --decorative: #9a9a9a;      /* décoratif seulement */
-  --accent: #111111;          /* actions : noir */
-  --accent-foreground: #ffffff;
-  --ring: #111111;
+  --surface-muted: #f5f1e9;   /* ivoire : fond des photos et cartes */
+  --surface-strong: #ede6da;
+  --border: #e4dacb;          /* filets beige clair */
+  --border-strong: #d8c8b5;   /* beige */
+  --foreground: #382a24;      /* brun profond */
+  --muted: #6f6259;           /* taupe foncé, lisible */
+  --decorative: #958779;      /* taupe : décor seulement */
+  --accent: #713d43;          /* bordeaux */
+  --accent-foreground: #faf8f4;
+  --accent-soft: #f1e4e2;
+  --ring: #713d43;
   --danger: #a3271f;
+  --shadow: 56 42 36;
 }
 
 .dark {
-  --background: #0e0e0e;
-  --surface: #0e0e0e;
-  --surface-muted: #1c1c1c;
-  --border: #2a2a2a;
-  --foreground: #f2f2f2;      /* 17.6:1 */
-  --muted: #a0a0a0;           /* 7.7:1 */
-  --decorative: #6a6a6a;
-  --accent: #f2f2f2;
-  --accent-foreground: #0e0e0e;
-  --ring: #f2f2f2;
+  --background: #16110f;
+  --surface: #1e1815;
+  --surface-muted: #241d19;
+  --surface-strong: #2e2520;
+  --border: #33291f;
+  --border-strong: #4a3d33;
+  --foreground: #f5f1e9;
+  --muted: #b3a597;
+  --decorative: #7d6f63;
+  --accent: #d59ca2;          /* bordeaux éclairci pour le sombre */
+  --accent-foreground: #16110f;
+  --accent-soft: #3a2427;
+  --ring: #d59ca2;
   --danger: #ef8a80;
+  --shadow: 0 0 0;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-surface: var(--surface);
   --color-surface-muted: var(--surface-muted);
+  --color-surface-strong: var(--surface-strong);
   --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
   --color-foreground: var(--foreground);
   --color-muted: var(--muted);
   --color-decorative: var(--decorative);
   --color-accent: var(--accent);
   --color-accent-foreground: var(--accent-foreground);
+  --color-accent-soft: var(--accent-soft);
   --color-ring: var(--ring);
   --color-danger: var(--danger);
   --font-sans: var(--font-inter);
-  --font-serif: var(--font-baskerville);
-  --radius-card: 0px;
+  --font-serif: var(--font-display);
+  --radius-card: 2px;
+  --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 html {
@@ -59,18 +74,118 @@ body {
   font-feature-settings: "cv11", "ss01";
 }
 
-/* Intitulé de section : petites capitales espacées, façon édition */
+::selection {
+  background: var(--accent);
+  color: var(--accent-foreground);
+}
+
+/* Intitulé de section : petites capitales espacées, façon magazine */
 .section-title {
   font-family: var(--font-inter), system-ui, sans-serif;
   font-size: 11px;
   font-weight: 600;
-  letter-spacing: 0.2em;
+  letter-spacing: 0.22em;
   text-transform: uppercase;
   color: var(--muted);
 }
 
+.eyebrow {
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+
 .tabular {
   font-variant-numeric: tabular-nums;
+}
+
+.shadow-soft {
+  box-shadow: 0 1px 2px rgb(var(--shadow) / 0.04), 0 8px 24px -12px rgb(var(--shadow) / 0.18);
+}
+
+.scrollbar-none {
+  scrollbar-width: none;
+}
+.scrollbar-none::-webkit-scrollbar {
+  display: none;
+}
+
+/* Apparition douce : cartes en cascade (--i = rang) et pages */
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+.animate-rise {
+  animation: rise 0.5s var(--ease-out-soft) both;
+  animation-delay: calc(min(var(--i, 0), 12) * 40ms);
+}
+.animate-page {
+  animation: fade 0.28s ease-out both;
+}
+
+/* Curseur de notation */
+input[type="range"].range {
+  -webkit-appearance: none;
+  appearance: none;
+  background: transparent;
+  height: 32px;
+  --fill: 50%;
+}
+input[type="range"].range::-webkit-slider-runnable-track {
+  height: 3px;
+  border-radius: 3px;
+  background: linear-gradient(to right, var(--accent) var(--fill), var(--border-strong) var(--fill));
+}
+input[type="range"].range::-moz-range-track {
+  height: 3px;
+  border-radius: 3px;
+  background: var(--border-strong);
+}
+input[type="range"].range::-moz-range-progress {
+  height: 3px;
+  background: var(--accent);
+}
+input[type="range"].range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  margin-top: -10.5px;
+  width: 24px;
+  height: 24px;
+  border-radius: 999px;
+  background: var(--surface);
+  border: 1.5px solid var(--accent);
+  box-shadow: 0 2px 8px rgb(var(--shadow) / 0.2);
+  transition: transform 0.15s;
+}
+input[type="range"].range::-moz-range-thumb {
+  width: 22px;
+  height: 22px;
+  border-radius: 999px;
+  background: var(--surface);
+  border: 1.5px solid var(--accent);
+}
+input[type="range"].range:active::-webkit-slider-thumb {
+  transform: scale(1.15);
+}
+input[type="range"].range.is-empty::-webkit-slider-runnable-track {
+  background: var(--border);
+}
+input[type="range"].range.is-empty::-webkit-slider-thumb {
+  border-color: var(--decorative);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -78,6 +193,7 @@ body {
   *::before,
   *::after {
     animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
     transition-duration: 0.01ms !important;
   }
 }

@@ -1,6 +1,7 @@
 import "server-only";
 import { createCatalogAdminClient } from "@/lib/supabase/admin.server";
 import { pickBottleImage, type ObfProduct } from "./bottle-match";
+import { storeBottleFromUrl } from "./bottle-store.server";
 
 const RETRY_AFTER_MS = 30 * 24 * 3600 * 1000; // économise le quota Fragella
 
@@ -41,9 +42,6 @@ async function searchFragella(query: string): Promise<ObfProduct[] | null> {
   }));
 }
 
-export const isFragellaImage = (url: string | null) =>
-  Boolean(url) && !url!.startsWith("https://images.openbeautyfacts.org/") && !url!.includes(".supabase.co/storage/");
-
 /**
  * Ajoute la photo du flacon à une fiche qui n'en a pas : Open Beauty Facts (vraie photo), sinon Fragella.
  * Un échec est mémorisé un mois pour ne pas réinterroger la base à chaque visite.
@@ -56,6 +54,7 @@ export async function ensureBottleImage(f: { id: string; brand: string; name: st
   if (tried && Date.now() - new Date(tried.fetched_at).getTime() < RETRY_AFTER_MS) return null;
 
   let url: string | null = null;
+  let tag: "obf" | "ai" = "obf";
   try {
     url = pickBottleImage(await searchObf(`${f.brand} ${f.name}`), f);
   } catch {
@@ -64,13 +63,21 @@ export async function ensureBottleImage(f: { id: string; brand: string; name: st
   if (!url) {
     try {
       const products = await searchFragella(`${f.brand} ${f.name}`);
-      if (products) url = pickBottleImage(products, f, /^https:\/\//);
+      if (products) {
+        url = pickBottleImage(products, f, /^https:\/\//);
+        tag = "ai";
+      }
     } catch {
-      // Fragella indisponible : visuel neutre
+      // Fragella indisponible : étiquette typographique
     }
   }
   if (url) {
-    await admin.from("fragrances").update({ image_url: url }).eq("id", f.id).is("image_url", null);
+    // Copie locale : recadrée, en WebP, et elle ne disparaîtra pas si la source change
+    try {
+      url = await storeBottleFromUrl(f.id, url, tag);
+    } catch {
+      await admin.from("fragrances").update({ image_url: url }).eq("id", f.id).is("image_url", null);
+    }
   } else {
     await admin.from("search_cache").upsert({ provider: "img", query_norm: cacheKey, results: [], fetched_at: new Date().toISOString() });
   }
