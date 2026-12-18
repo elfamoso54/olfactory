@@ -95,7 +95,7 @@ export const tenmlProvider: FragranceProvider = {
   label: "10ML Fragrance Index",
   isConfigured: () => true,
   async search(query, signal) {
-    return parseTenmlSearch(await fetchJson("tenml", `${BASE}/perfumes?q=${encodeURIComponent(query)}&limit=30`, {}, signal));
+    return parseTenmlSearch(await fetchJson("tenml", `${BASE}/perfumes?q=${encodeURIComponent(query)}&limit=20`, {}, signal));
   },
   async getFragrance(externalId, signal) {
     const json = await get(externalId, signal);
