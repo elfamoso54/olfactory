@@ -51,18 +51,18 @@ export function RatingInput({
 
   if (size === "lg") {
     return (
-      <div className="rounded-[22px] bg-surface-muted px-5 pb-5 pt-6 text-center">
+      <div className="rounded-[28px] bg-grad-soft px-5 pb-5 pt-6 text-center">
         <span id={`${name}-label`} className="section-title">
           {label}
         </span>
         <input type="hidden" name={name} value={value ?? ""} />
         <div className="mt-3 flex items-baseline justify-center gap-1.5">
-          <output htmlFor={name} className={cn("tabular font-serif text-[4.5rem] leading-none transition-colors", value === null ? "text-decorative" : "text-accent")}>
+          <output htmlFor={name} className={cn("tabular font-serif text-[5rem] leading-none tracking-[-0.04em] transition-colors", value === null ? "text-decorative" : "text-gradient")}>
             {shown}
           </output>
           <span className="font-serif text-xl text-muted">/10</span>
         </div>
-        <p className="mt-1 h-5 font-serif text-[15px] text-muted">{value === null ? "Glisse pour noter" : word(value)}</p>
+        <p className="mt-1 h-5 text-[15px] font-medium text-muted">{value === null ? "Glisse pour noter" : word(value)}</p>
         <div className="mt-3">{slider}</div>
         <div className="mt-1 flex justify-between text-[10px] text-decorative">
           <span>0</span>
