@@ -88,22 +88,32 @@ export function rankWebImages(results: WebImage[], target: { brand: string; name
   if (!nameWords.length) return [];
   const allowedFlankers = new Set(normalize(`${target.name} ${target.concentration ?? ""}`).split(" "));
   const brandSlug = normalize(target.brand).replace(/ /g, "");
+  const flanker = (ws: string[]) => ws.some((w) => FLANKERS.has(w) && !allowedFlankers.has(w) && !["eau", "parfum", "le", "l", "leau", "de"].includes(w));
 
   const ranked: { url: string; score: number; i: number }[] = [];
   results.forEach((r, i) => {
     if (!/^https:\/\//.test(r.url)) return;
     if ((r.width && r.width < 300) || (r.height && r.height < 300)) return;
-    const text = normalize(`${r.title} ${decodeURIComponent(r.url).replace(/[-_/.]/g, " ")}`);
-    const have = new Set(text.split(" "));
-    if (!nameWords.every((w) => have.has(w))) return;
-    if (!brandWords.every((w) => have.has(w)) && !normalize(r.source).replace(/ /g, "").includes(brandSlug)) return;
+    // Le nom du parfum doit figurer dans l'adresse même de l'image : le titre d'une page
+    // (qui montre aussi d'autres flacons) ne suffit pas à garantir que c'est le bon.
+    let path = r.url;
+    try {
+      path = decodeURIComponent(new URL(r.url).pathname);
+    } catch {
+      // adresse déjà décodée
+    }
+    const urlWords = normalize(path.replace(/[-_/.+]/g, " ")).split(" ");
+    const inUrl = new Set(urlWords);
+    if (!nameWords.every((w) => inUrl.has(w))) return;
     const titleWords = normalize(r.title).split(" ");
-    if (titleWords.some((w) => FLANKERS.has(w) && !allowedFlankers.has(w) && !["eau", "parfum", "le", "l", "leau"].includes(w))) return;
-    if (/coffret|gift set|candle|bougie|body lotion|shower gel|deodorant/i.test(r.title)) return;
+    const have = new Set([...urlWords, ...titleWords]);
+    if (!brandWords.every((w) => have.has(w)) && !normalize(r.source).replace(/ /g, "").includes(brandSlug)) return;
+    if (flanker(titleWords) || flanker(urlWords)) return;
+    if (/coffret|gift|\bset\b|candle|bougie|lotion|shower|deodorant|echantillon|sample|miniature|decant/i.test(`${r.title} ${path}`)) return;
     let score = 1;
     if (normalize(r.source).replace(/ /g, "").includes(brandSlug)) score += 2; // site officiel
     if (r.width && r.height && r.height >= r.width) score += 0.5; // cadrage portrait de flacon
-    if (/box|coffret|ambi|lifestyle|model|mood|campaign|pyramide/i.test(r.url)) score -= 1.5; // boîte, mise en scène
+    if (/box|ambi|lifestyle|model|mood|campaign|pyramide/i.test(path)) score -= 1.5; // boîte, mise en scène
     ranked.push({ url: r.url, score, i });
   });
   return ranked.sort((a, b) => b.score - a.score || a.i - b.i).map((r) => r.url);
