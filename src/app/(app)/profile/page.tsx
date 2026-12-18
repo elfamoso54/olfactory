@@ -1,5 +1,4 @@
 import { PageHeader } from "@/components/ui/page-header";
-import { Button } from "@/components/ui/button";
 import { ThemeToggle } from "@/components/layout/theme-toggle";
 import { createClient } from "@/lib/supabase/server";
 import { allProviders } from "@/lib/catalog/providers";
@@ -51,10 +50,6 @@ export default function ProfilePage() {
           ))}
         </ul>
       </section>
-
-      <form action="/auth/signout" method="post">
-        <Button type="submit" variant="secondary">Se déconnecter</Button>
-      </form>
     </>
   );
 }

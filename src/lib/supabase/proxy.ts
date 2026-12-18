@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { createServerClient } from "@supabase/ssr";
 import { SUPABASE_PUBLISHABLE_KEY, SUPABASE_URL, isSupabaseConfigured } from "@/lib/env";
+import { signInAsOwner } from "@/lib/supabase/owner-session.server";
 
 const PUBLIC_PATHS = ["/login", "/auth", "/setup", "/manifest.webmanifest"];
 
@@ -27,7 +28,12 @@ export async function updateSession(request: NextRequest) {
   });
 
   const { data } = await supabase.auth.getClaims();
-  const signedIn = Boolean(data?.claims?.sub);
+  let signedIn = Boolean(data?.claims?.sub);
+
+  // Site public : pas d'écran de connexion, session ouverte automatiquement.
+  if (!signedIn && pathname !== "/setup" && !pathname.startsWith("/manifest")) {
+    signedIn = await signInAsOwner(supabase);
+  }
 
   if (!signedIn && !isPublic) {
     const url = new URL("/login", request.url);
