@@ -63,6 +63,7 @@ export interface WebImage {
   source: string; // domaine ou nom du site
   width?: number | null;
   height?: number | null;
+  thumb?: string | null; // vignette servie par le moteur de recherche (toujours téléchargeable, plus petite)
 }
 
 /** Mots qui signalent une déclinaison (un autre parfum) s'ils ne sont pas dans le nom recherché. */
@@ -103,6 +104,7 @@ export function rankWebImages(results: WebImage[], target: { brand: string; name
 export interface WebCandidate {
   url: string;
   referer: string | null;
+  thumb: string | null;
   score: number;
   i: number;
 }
@@ -161,7 +163,7 @@ export function rankWebCandidates(results: WebImage[], target: { brand: string; 
     if (otherConcentration) score -= 2;
     if (r.width && r.height && r.height >= r.width) score += 0.5; // cadrage portrait de flacon
     if (/box|ambi|lifestyle|model|mood|campaign|pyramide/i.test(path)) score -= 1.5; // boîte, mise en scène
-    ranked.push({ url: r.url, referer: r.source.match(/https?:\/\/\S+/)?.[0] ?? null, score, i });
+    ranked.push({ url: r.url, thumb: r.thumb ?? null, referer: r.source.match(/https?:\/\/\S+/)?.[0] ?? null, score, i });
   });
   return ranked.sort((a, b) => b.score - a.score || a.i - b.i);
 }

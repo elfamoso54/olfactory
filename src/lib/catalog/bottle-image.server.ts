@@ -51,9 +51,9 @@ export async function searchWebImages(query: string): Promise<WebImage[] | null>
     url.search = new URLSearchParams({ engine: "google_images", q: query, hl: "fr", gl: "fr", api_key: serp }).toString();
     const res = await fetch(url, { signal: AbortSignal.timeout(12000), cache: "no-store" });
     if (!res.ok) return null;
-    const json = (await res.json()) as { images_results?: { original?: string; title?: string; source?: string; link?: string; original_width?: number; original_height?: number }[] };
+    const json = (await res.json()) as { images_results?: { original?: string; thumbnail?: string; title?: string; source?: string; link?: string; original_width?: number; original_height?: number }[] };
     return (json.images_results ?? []).slice(0, 30).flatMap((r) =>
-      r.original ? [{ url: r.original, title: r.title ?? "", source: `${r.source ?? ""} ${r.link ?? ""}`, width: r.original_width ?? null, height: r.original_height ?? null }] : [],
+      r.original ? [{ url: r.original, thumb: r.thumbnail ?? null, title: r.title ?? "", source: `${r.source ?? ""} ${r.link ?? ""}`, width: r.original_width ?? null, height: r.original_height ?? null }] : [],
     );
   }
   if (brave) {
@@ -61,9 +61,9 @@ export async function searchWebImages(query: string): Promise<WebImage[] | null>
     url.search = new URLSearchParams({ q: query, count: "30", safesearch: "strict" }).toString();
     const res = await fetch(url, { headers: { Accept: "application/json", "X-Subscription-Token": brave }, signal: AbortSignal.timeout(12000), cache: "no-store" });
     if (!res.ok) return null;
-    const json = (await res.json()) as { results?: { title?: string; source?: string; url?: string; properties?: { url?: string; width?: number; height?: number } }[] };
+    const json = (await res.json()) as { results?: { title?: string; source?: string; url?: string; thumbnail?: { src?: string }; properties?: { url?: string; width?: number; height?: number } }[] };
     return (json.results ?? []).flatMap((r) =>
-      r.properties?.url ? [{ url: r.properties.url, title: r.title ?? "", source: `${r.source ?? ""} ${r.url ?? ""}`, width: r.properties.width ?? null, height: r.properties.height ?? null }] : [],
+      r.properties?.url ? [{ url: r.properties.url, thumb: r.thumbnail?.src ?? null, title: r.title ?? "", source: `${r.source ?? ""} ${r.url ?? ""}`, width: r.properties.width ?? null, height: r.properties.height ?? null }] : [],
     );
   }
   return null;
@@ -80,7 +80,7 @@ export async function ensureBottleImage(f: { id: string; brand: string; name: st
   if (!admin) return null;
   // La clé dépend des sources actives : ajouter une clé d'API relance la recherche aussitôt
   const sources = `${(process.env.SERPAPI_KEY ?? process.env.SERAPI_KEY) || process.env.BRAVE_SEARCH_API_KEY ? "w" : ""}${process.env.FRAGELLA_API_KEY ? "f" : ""}`;
-  const cacheKey = `image9:${f.id}:${sources}`;
+  const cacheKey = `image10:${f.id}:${sources}`;
   const { data: tried } = await admin.from("search_cache").select("fetched_at").eq("provider", "img").eq("query_norm", cacheKey).maybeSingle();
   if (tried && Date.now() - new Date(tried.fetched_at).getTime() < RETRY_AFTER_MS) return null;
 
@@ -98,11 +98,25 @@ export async function ensureBottleImage(f: { id: string; brand: string; name: st
       // Parmi les meilleurs candidats, on préfère un packshot sur fond blanc (comme sur les fiches de référence)
       if (results) {
         let fallback: Buffer | null = null;
-        for (const candidate of rankWebCandidates(results, f).slice(0, 6)) {
+        const blocked: string[] = [];
+        const candidates = rankWebCandidates(results, f).slice(0, 6);
+        for (const candidate of candidates) {
           const buf = await downloadImage(candidate.url, candidate.referer).catch(() => null);
-          if (!buf) continue;
+          if (!buf) {
+            if (candidate.thumb) blocked.push(candidate.thumb);
+            continue;
+          }
           // Packshot sur fond blanc uniquement : sinon (mise en scène, pub, montage) on garde l'étiquette
           if (await hasCleanBackground(buf)) {
+            fallback = buf;
+            break;
+          }
+        }
+        // Site qui refuse le téléchargement (Sephora, certaines marques) : vignette du moteur de recherche,
+        // même image validée, en plus petit. Mieux qu'aucune photo.
+        for (const thumb of fallback ? [] : blocked) {
+          const buf = await downloadImage(thumb).catch(() => null);
+          if (buf && (await hasCleanBackground(buf))) {
             fallback = buf;
             break;
           }
