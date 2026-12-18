@@ -94,7 +94,7 @@ export class ImportError extends Error {}
  */
 export async function importFragrance(providerId: string, externalId: string): Promise<{ id: string; slug: string }> {
   const admin = createCatalogAdminClient();
-  if (!admin) throw new ImportError("Le serveur n'a pas la clé SUPABASE_SERVICE_ROLE_KEY.");
+  if (!admin) throw new ImportError("Le serveur n'a pas la clé SUPABASE_SECRET_KEY.");
   const provider = getProvider(providerId);
   if (!provider) throw new ImportError("Source inconnue ou non configurée.");
 

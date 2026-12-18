@@ -18,7 +18,7 @@ Dans `.env.local` (local) et dans Vercel (production) :
 | --- | --- |
 | `NEXT_PUBLIC_SUPABASE_URL` | URL du projet |
 | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | clé publishable |
-| `SUPABASE_SERVICE_ROLE_KEY` | clé secret (serveur uniquement) |
+| `SUPABASE_SECRET_KEY` (ou `SUPABASE_SERVICE_ROLE_KEY`) | clé secret (serveur uniquement) |
 | `ALLOWED_EMAILS` | ton adresse e-mail (bloque toute autre inscription) |
 | `NOTEBOXD_API_KEY` | optionnel |
 

@@ -7,7 +7,7 @@ import { SUPABASE_URL } from "@/lib/env";
  * (schéma `catalog`). Ne jamais l'utiliser pour les données personnelles.
  */
 export function createCatalogAdminClient() {
-  const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  const key = process.env.SUPABASE_SECRET_KEY ?? process.env.SUPABASE_SERVICE_ROLE_KEY;
   if (!SUPABASE_URL || !key) return null;
   return createClient(SUPABASE_URL, key, {
     auth: { persistSession: false, autoRefreshToken: false },
