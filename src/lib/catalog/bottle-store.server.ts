@@ -31,7 +31,7 @@ export async function storeBottle(fragranceId: string, input: Buffer, tag: "own"
   const put = () => admin.storage.from(BUCKET).upload(path, data, { contentType: "image/webp", upsert: true, cacheControl: "31536000" });
   let { error } = await put();
   if (error) {
-    await admin.storage.createBucket(BUCKET, { public: true, fileSizeLimit: MAX_INPUT });
+    await admin.storage.createBucket(BUCKET, { public: true });
     ({ error } = await put());
   }
   if (error) throw new Error("Envoi de la photo impossible.");

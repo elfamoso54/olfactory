@@ -98,6 +98,7 @@ export function pickWebImage(results: WebImage[], target: { brand: string; name:
     let score = 1;
     if (normalize(r.source).replace(/ /g, "").includes(brandSlug)) score += 2; // site officiel
     if (r.width && r.height && r.height >= r.width) score += 0.5; // cadrage portrait de flacon
+    if (/box|coffret|ambi|lifestyle|model|mood|campaign|pyramide/i.test(r.url)) score -= 1.5; // boîte, mise en scène
     if (!best || score > best.score) best = { url: r.url, score };
   }
   return best?.url ?? null;
