@@ -26,3 +26,7 @@ Rien d'autre ne change : les données personnelles pointent vers l'identifiant O
 ## À vérifier avec une vraie clé
 
 La spec OpenAPI de Noteboxd ne décrit pas les champs de réponse. La lecture est tolérante (plusieurs noms de champs acceptés) mais doit être validée sur une réponse réelle. Les formes de Scento sont tirées de sa documentation publique.
+
+## Photos de flacons
+
+Ordre : Open Beauty Facts (vraies photos, CC BY-SA), puis recherche d'images web (`SERPAPI_KEY` ou `BRAVE_SEARCH_API_KEY`, la photo du site de la marque passe en premier), puis Fragella (images générées par IA, signalées). Chaque photo est recadrée, convertie en WebP et copiée dans le bucket public `bottles` : elle n'expire jamais. Ta propre photo ou un lien collé sur la fiche remplace l'image.
