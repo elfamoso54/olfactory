@@ -92,7 +92,7 @@ async function Collection({ searchParams }: { searchParams: Promise<Params> }) {
     <>
       <StatRow className="mb-10">
         <Stat label="Flacons" value={stats.count} />
-        <Stat label="Valeur" value={eur(stats.totalValue)} hint={stats.pricedCount < stats.count ? `${stats.count - stats.pricedCount} sans prix` : undefined} />
+        <Stat label="Valeur" value={stats.pricedCount ? eur(stats.totalValue) : "—"} hint={stats.pricedCount < stats.count ? `${stats.count - stats.pricedCount} sans prix` : undefined} />
         <Stat label="Prix moyen" value={eur(stats.averagePrice)} />
         <Stat label="Maisons" value={stats.byBrand.length} />
       </StatRow>
