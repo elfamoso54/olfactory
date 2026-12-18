@@ -25,7 +25,7 @@ export default function ComparePage({ searchParams }: { searchParams: Promise<Pa
 
 async function Compare({ searchParams }: { searchParams: Promise<Params> }) {
   const { a, b, q = "" } = await searchParams;
-  if (!a) notFound();
+  if (!a) return <Picker a={null} q={q} />;
   const [fa, fb] = await Promise.all([getFragranceBySlug(a), b ? getFragranceBySlug(b) : null]);
   if (!fa) notFound();
   if (!fb) return <Picker a={fa} q={q} />;
@@ -114,24 +114,30 @@ async function Compare({ searchParams }: { searchParams: Promise<Params> }) {
   );
 }
 
-async function Picker({ a, q }: { a: FragranceDetail; q: string }) {
-  const list = (await listCatalog(q, 24)).filter((f) => f.slug !== a.slug);
+async function Picker({ a, q }: { a: FragranceDetail | null; q: string }) {
+  const list = (await listCatalog(q, 24)).filter((f) => f.slug !== a?.slug);
   return (
     <>
-      <Link href={`/fragrance/${a.slug}`} className="-mt-2 mb-4 inline-flex h-10 items-center gap-1.5 text-[13px] text-muted hover:text-foreground">
-        <ArrowLeft className="size-4" strokeWidth={1.5} /> Retour à la fiche
-      </Link>
-      <PageHeader eyebrow="Comparer" title={<>Comparer <em className="text-accent">{a.name}</em></>} description="Choisis un second parfum parmi les fiches déjà consultées. Pour un autre parfum, ouvre d'abord sa fiche via la recherche." />
+      {a && (
+        <Link href={`/fragrance/${a.slug}`} className="-mt-2 mb-4 inline-flex h-10 items-center gap-1.5 text-[13px] text-muted hover:text-foreground">
+          <ArrowLeft className="size-4" strokeWidth={1.5} /> Retour à la fiche
+        </Link>
+      )}
+      <PageHeader
+        eyebrow={a ? "Comparer" : "Comparer · 1 sur 2"}
+        title={a ? <>Comparer <em className="text-accent">{a.name}</em></> : "Deux parfums face à face"}
+        description={`Choisis ${a ? "un second" : "un premier"} parfum parmi les fiches déjà consultées. Pour un autre parfum, ouvre d'abord sa fiche via la recherche.`}
+      />
       <form action="/compare" className="relative mb-10">
-        <input type="hidden" name="a" value={a.slug} />
+        {a && <input type="hidden" name="a" value={a.slug} />}
         <Search className="pointer-events-none absolute left-0 top-1/2 size-[18px] -translate-y-1/2 text-muted" strokeWidth={1.5} />
-        <input name="q" defaultValue={q} placeholder="Filtrer par nom ou maison" className="h-14 w-full border-b border-border-strong bg-transparent pl-8 text-base placeholder:text-decorative focus-visible:border-accent focus-visible:outline-none" />
+        <input name="q" defaultValue={q} placeholder="Filtrer par nom ou maison" aria-label="Filtrer par nom ou maison" className="h-14 w-full border-b border-border-strong bg-transparent pl-8 text-base placeholder:text-decorative focus-visible:border-accent focus-visible:outline-none" />
       </form>
       {list.length ? (
         <TileGrid>
           {list.map((f, i) => (
             <li key={f.slug}>
-              <FragranceTile href={`/compare?a=${a.slug}&b=${f.slug}`} name={f.name} brand={f.brand} imageUrl={f.imageUrl} meta={f.family} index={i} />
+              <FragranceTile href={a ? `/compare?a=${a.slug}&b=${f.slug}` : `/compare?a=${f.slug}`} name={f.name} brand={f.brand} imageUrl={f.imageUrl} meta={f.family} index={i} />
             </li>
           ))}
         </TileGrid>

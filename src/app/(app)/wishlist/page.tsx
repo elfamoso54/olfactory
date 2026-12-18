@@ -13,7 +13,7 @@ import { FragranceTile, TileBadge, TileGrid } from "@/features/discover/fragranc
 import { budgetPrice, listWishes, sortWishes, type Wish } from "@/features/wishlist/queries";
 import { eur, frDate } from "@/lib/form";
 
-export const metadata = { title: "Wishlist" };
+export const metadata = { title: "Envies" };
 
 const SORTS = { priority: "Priorité", budget: "Budget", date: "Récents" } as const;
 const PRIORITY = { 1: "Haute", 2: "Moyenne", 3: "Un jour" } as const;
