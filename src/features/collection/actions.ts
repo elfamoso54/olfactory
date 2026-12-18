@@ -83,3 +83,26 @@ export async function deleteCollectionItem(id: string) {
   revalidatePath("/collection");
   redirect("/collection");
 }
+
+/**
+ * Relie un flacon saisi à la main à une fiche du catalogue (photo, notes, accords…).
+ * Le parfum manuel reste enregistré : rien n'est supprimé.
+ */
+export async function linkToCatalog(itemId: string, key: string) {
+  const supabase = await createClient();
+  const [source, ...rest] = key.split(":");
+  const externalId = rest.join(":");
+  let fragranceId = externalId;
+  if (source !== "local") {
+    const { importFragrance } = await import("@/lib/catalog/service");
+    fragranceId = (await importFragrance(source, externalId)).id;
+  }
+  const { error } = await supabase
+    .schema("user_data")
+    .from("collection_items")
+    .update({ fragrance_id: fragranceId, manual_fragrance_id: null, updated_at: new Date().toISOString() })
+    .eq("id", itemId);
+  if (error) throw new Error("Liaison impossible.");
+  revalidatePath("/collection");
+  revalidatePath(`/collection/${itemId}`);
+}

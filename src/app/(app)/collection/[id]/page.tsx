@@ -6,7 +6,8 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { BottleImage } from "@/features/discover/bottle-image";
 import { CollectionForm } from "@/features/collection/collection-form";
-import { deleteCollectionItem, updateCollectionItem } from "@/features/collection/actions";
+import { deleteCollectionItem, linkToCatalog, updateCollectionItem } from "@/features/collection/actions";
+import { findCatalogMatches } from "@/features/collection/catalog-match.server";
 import { getCollectionItem } from "@/features/collection/queries";
 
 export const metadata = { title: "Flacon" };
@@ -47,6 +48,12 @@ async function Item({ params }: { params: Promise<{ id: string }> }) {
         </div>
       </div>
 
+      {!f.slug && (
+        <Suspense fallback={null}>
+          <Matches itemId={item.id} brand={f.brand} name={f.name} />
+        </Suspense>
+      )}
+
       <CollectionForm action={updateCollectionItem.bind(null, item.id)} defaults={item} withPicker={false} submitLabel="Enregistrer" />
 
       <form action={deleteCollectionItem.bind(null, item.id)} className="mt-10 border-t border-border pt-6">
@@ -55,5 +62,34 @@ async function Item({ params }: { params: Promise<{ id: string }> }) {
         </Button>
       </form>
     </>
+  );
+}
+
+/** Parfum saisi à la main : propose la fiche du catalogue correspondante (photo, notes, accords). */
+async function Matches({ itemId, brand, name }: { itemId: string; brand: string; name: string }) {
+  const matches = await findCatalogMatches(brand, name);
+  if (!matches.length) return null;
+  return (
+    <section className="mb-10 rounded-[2px] bg-surface-muted p-5">
+      <p className="eyebrow text-accent">Fiche trouvée</p>
+      <p className="mt-2 text-sm text-muted">Relie ce flacon à sa fiche pour avoir la photo, les notes et les accords. Tes infos (format, prix…) sont gardées.</p>
+      <ul className="mt-4 space-y-3">
+        {matches.map((m) => (
+          <li key={m.key}>
+            <form action={linkToCatalog.bind(null, itemId, m.key)} className="flex items-center gap-4 border border-border bg-surface p-3">
+              <div className="w-12 shrink-0">
+                <BottleImage src={m.imageUrl} alt={m.name} sizes="48px" label="mono" />
+              </div>
+              <div className="min-w-0 flex-1">
+                <p className="text-[11px] uppercase tracking-[0.14em] text-muted">{m.brand}</p>
+                <p className="truncate font-serif text-lg">{m.name}</p>
+                {(m.variant || m.year) && <p className="text-xs text-muted">{[m.variant, m.year].filter(Boolean).join(" · ")}</p>}
+              </div>
+              <Button type="submit" size="sm">Relier</Button>
+            </form>
+          </li>
+        ))}
+      </ul>
+    </section>
   );
 }

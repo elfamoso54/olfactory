@@ -69,7 +69,7 @@ export async function getFragranceBySlug(slug: string): Promise<FragranceDetail 
   const r = data as unknown as Row;
 
   const notes: Record<NoteLayer, string[]> = { top: [], heart: [], base: [], flat: [] };
-  [...r.fragrance_notes].sort((a, b) => a.position - b.position).forEach((n) => notes[n.layer].push(n.note.name));
+  [...r.fragrance_notes].sort((a, b) => a.position - b.position).forEach((n) => notes[n.layer].push(capitalize(n.note.name)));
 
   return {
     id: r.id,
@@ -86,7 +86,7 @@ export async function getFragranceBySlug(slug: string): Promise<FragranceDetail 
     confidence: r.data_confidence,
     perfumers: r.fragrance_perfumers.map((p) => p.perfumer.name),
     notes,
-    accords: r.fragrance_accords.map((a) => ({ name: a.accord.name, strength: a.strength })),
+    accords: r.fragrance_accords.map((a) => ({ name: capitalize(a.accord.name), strength: a.strength })),
     sources: r.provider_refs.map(({ provider, external_id, synced_at }) => ({ provider, external_id, synced_at })),
     community: readCommunity(r.provider_refs),
   };
@@ -126,3 +126,6 @@ export async function listCatalog(query = "", limit = 24) {
     brand: (r.brand as unknown as { name: string }).name,
   }));
 }
+
+/** Les sources n'écrivent pas toutes les noms de la même façon (« floral » / « Woody »). */
+const capitalize = (v: string) => v.charAt(0).toLocaleUpperCase("fr") + v.slice(1);
