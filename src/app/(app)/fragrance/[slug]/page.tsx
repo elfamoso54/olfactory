@@ -9,6 +9,7 @@ import { SourceBadge } from "@/features/discover/source-badge";
 import { getFragranceBySlug } from "@/features/discover/queries";
 import { getSimilarFromProviders } from "@/lib/catalog/service";
 import { FragranceActions } from "@/features/discover/fragrance-actions";
+import { ensureBottleImage } from "@/lib/catalog/bottle-image.server";
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
   const f = await getFragranceBySlug((await params).slug);
@@ -18,7 +19,11 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 export default async function FragrancePage({ params }: { params: Promise<{ slug: string }> }) {
   const f = await getFragranceBySlug((await params).slug);
   if (!f) notFound();
-  const similar = await getSimilarFromProviders(f.sources);
+  const [similar, foundImage] = await Promise.all([
+    getSimilarFromProviders(f.sources),
+    f.imageUrl ? Promise.resolve(f.imageUrl) : ensureBottleImage({ id: f.id, brand: f.brand, name: f.name, concentration: f.concentration }),
+  ]);
+  const imageUrl = f.imageUrl ?? foundImage;
 
   const facts: [string, React.ReactNode][] = [
     ["Année", f.year ?? <DataMissing />],
@@ -35,7 +40,18 @@ export default async function FragrancePage({ params }: { params: Promise<{ slug
       </Link>
 
       <div className="grid gap-8 md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] md:gap-12">
-        <BottleImage src={f.imageUrl} alt={`Flacon ${f.name}`} sizes="(min-width: 768px) 40vw, 100vw" className="-mx-6 aspect-[4/3] w-[calc(100%+3rem)] md:sticky md:aspect-[4/5] md:top-12 md:mx-0 md:w-full" />
+        <figure className="md:sticky md:top-12 md:self-start">
+          <BottleImage src={imageUrl} alt={`Flacon ${f.name}`} sizes="(min-width: 768px) 40vw, 100vw" className="-mx-6 aspect-[4/3] w-[calc(100%+3rem)] md:sticky md:aspect-[4/5] md:top-12 md:mx-0 md:w-full" />
+          {imageUrl?.startsWith("https://images.openbeautyfacts.org/") ? (
+            <figcaption className="mt-2 text-[11px] text-muted">
+              Photo{" "}
+              <a href="https://world.openbeautyfacts.org" className="underline decoration-border underline-offset-2">
+                Open Beauty Facts
+              </a>
+              , licence CC BY-SA
+            </figcaption>
+          ) : null}
+        </figure>
 
         <div>
           <p className="section-title">{f.brand}</p>
