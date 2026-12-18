@@ -15,7 +15,9 @@ export function LoginForm({ next }: { next: string }) {
       <form action={sendCode} className="space-y-4">
         <input type="hidden" name="email" value={emailState.email} />
         <input type="hidden" name="next" value={next} />
-        <p className="text-sm text-muted">{emailState.info} Saisis le code reçu par e-mail.</p>
+        <p className="text-sm text-muted">
+          {emailState.info} Ouvre le lien reçu <strong>dans ce navigateur</strong>, ou saisis le code s&apos;il y en a un.
+        </p>
         <label className="block">
           <span className="mb-1.5 block text-sm font-medium">Code</span>
           <Input
@@ -43,6 +45,7 @@ export function LoginForm({ next }: { next: string }) {
 
   return (
     <form action={sendEmail} className="space-y-4">
+      <input type="hidden" name="next" value={next} />
       <label className="block">
         <span className="mb-1.5 block text-sm font-medium">Adresse e-mail</span>
         <Input
@@ -61,7 +64,7 @@ export function LoginForm({ next }: { next: string }) {
         </p>
       ) : null}
       <Button type="submit" size="lg" className="w-full" disabled={sending}>
-        {sending ? "Envoi…" : "Recevoir un code"}
+        {sending ? "Envoi…" : "Recevoir un lien de connexion"}
       </Button>
     </form>
   );
