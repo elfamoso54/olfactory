@@ -90,7 +90,7 @@ export function ThemeCard({ theme, index = 0 }: { theme: Theme; index?: number }
   return (
     <Link
       href={`/theme/${theme.id}`}
-      className={cn("animate-rise group flex aspect-[4/5] flex-col justify-between rounded-[2px] p-5 transition-transform duration-300 hover:-translate-y-1 md:p-7", TONES[theme.tone])}
+      className={cn("animate-rise group flex aspect-[4/5] flex-col justify-between rounded-[2px] p-5 md:aspect-[5/4] transition-transform duration-300 hover:-translate-y-1 md:p-7", TONES[theme.tone])}
       style={{ "--i": index } as React.CSSProperties}
     >
       <span className="eyebrow opacity-70">{theme.kicker}</span>

@@ -6,7 +6,7 @@ import { MOBILE_LEFT, MOBILE_RIGHT, NAV_ITEMS, isActive, type NavItem } from "./
 /** Rendu pur des menus (sans hook) : pré-rendu avec un chemin vide, puis côté client. */
 export function TopLinks({ pathname }: { pathname: string }) {
   return (
-    <ul className="flex items-center gap-7">
+    <ul className="flex items-center gap-5 lg:gap-6">
       {NAV_ITEMS.filter((i) => i.href !== "/profile").map((item) => {
         const active = isActive(pathname, item.href);
         return (
@@ -15,7 +15,7 @@ export function TopLinks({ pathname }: { pathname: string }) {
               href={item.href}
               aria-current={active ? "page" : undefined}
               className={cn(
-                "relative py-2 text-[12px] font-semibold uppercase tracking-[0.16em] transition-colors after:absolute after:inset-x-0 after:-bottom-0.5 after:h-px after:origin-left after:bg-accent after:transition-transform after:duration-300",
+                "relative whitespace-nowrap py-2 text-[11px] font-semibold uppercase tracking-[0.12em] transition-colors after:absolute after:inset-x-0 after:-bottom-0.5 after:h-px after:origin-left after:bg-accent after:transition-transform after:duration-300",
                 active ? "text-foreground after:scale-x-100" : "text-muted after:scale-x-0 hover:text-foreground hover:after:scale-x-100",
               )}
             >
