@@ -4,7 +4,7 @@ const fmt = (n: number) => n.toLocaleString("fr-FR", { maximumFractionDigits: 1 
 
 /**
  * ADN olfactif : une rosace dont chaque pétale est un accord, de longueur proportionnelle à sa part.
- * Une seule teinte (bordeaux), du plus fort au plus faible ; libellés directs, table pour les lecteurs d'écran.
+ * Dégradé signature (ambre → lavande → bleu) ; libellés directs, table pour les lecteurs d'écran.
  */
 export function DnaRosette({ accords, notes }: { accords: Weighted[]; notes: Weighted[] }) {
   const items = (accords.length >= 3 ? accords : notes).slice(0, 8);
@@ -19,6 +19,13 @@ export function DnaRosette({ accords, notes }: { accords: Weighted[]; notes: Wei
   return (
     <figure className="mx-auto w-full max-w-[420px]">
       <svg viewBox={`0 0 ${size} ${size}`} className="w-full overflow-visible" role="img" aria-label={`ADN olfactif : ${items.map((i) => `${i.label} ${Math.round(i.score * 100)} %`).join(", ")}`}>
+        <defs>
+          <linearGradient id="dna-grad" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2={size} y2={size}>
+            <stop offset="0%" stopColor="var(--g1)" />
+            <stop offset="50%" stopColor="var(--g2)" />
+            <stop offset="100%" stopColor="var(--g3)" />
+          </linearGradient>
+        </defs>
         {[0.33, 0.66, 1].map((r) => (
           <circle key={r} cx={c} cy={c} r={inner + (outer - inner) * r} fill="none" stroke="var(--border)" strokeWidth={1} />
         ))}
@@ -33,10 +40,10 @@ export function DnaRosette({ accords, notes }: { accords: Weighted[]; notes: Wei
           const anchor = Math.abs(Math.cos(a)) < 0.25 ? "middle" : Math.cos(a) > 0 ? "start" : "end";
           return (
             <g key={it.label} className="group">
-              <path d={path} fill="var(--accent)" fillOpacity={0.25 + 0.6 * (it.score / max)} stroke="var(--background)" strokeWidth={2} className="origin-center transition-[fill-opacity] duration-200 group-hover:fill-opacity-100">
+              <path d={path} fill="url(#dna-grad)" fillOpacity={0.35 + 0.6 * (it.score / max)} stroke="var(--surface)" strokeWidth={3} className="origin-center transition-[fill-opacity] duration-200 group-hover:fill-opacity-100">
                 <title>{`${it.label} : ${Math.round(it.score * 100)} %`}</title>
               </path>
-              <text x={lx} y={ly} textAnchor={anchor} dominantBaseline="middle" className="fill-[var(--foreground)] font-serif text-[13px]">
+              <text x={lx} y={ly} textAnchor={anchor} dominantBaseline="middle" className="fill-[var(--foreground)] text-[13px] font-semibold">
                 {it.label}
               </text>
               <text x={lx} y={ly + 14} textAnchor={anchor} dominantBaseline="middle" className="fill-[var(--muted)] text-[10px]">
@@ -45,8 +52,8 @@ export function DnaRosette({ accords, notes }: { accords: Weighted[]; notes: Wei
             </g>
           );
         })}
-        <circle cx={c} cy={c} r={inner - 6} fill="var(--surface)" stroke="var(--border-strong)" />
-        <text x={c} y={c} textAnchor="middle" dominantBaseline="middle" className="fill-[var(--accent)] font-serif text-[13px]">
+        <circle cx={c} cy={c} r={inner - 4} fill="var(--surface)" />
+        <text x={c} y={c} textAnchor="middle" dominantBaseline="middle" className="fill-[var(--foreground)] text-[12px] font-semibold">
           ADN
         </text>
       </svg>
@@ -91,14 +98,21 @@ export function RatingTrend({ data }: { data: { month: string; average: number; 
             </text>
           </g>
         ))}
-        <path d={area} fill="var(--accent)" fillOpacity={0.07} />
-        <path d={line} fill="none" stroke="var(--accent)" strokeWidth={2} strokeLinejoin="round" strokeLinecap="round" />
+        <defs>
+          <linearGradient id="trend-grad" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stopColor="var(--g1)" />
+            <stop offset="50%" stopColor="var(--g2)" />
+            <stop offset="100%" stopColor="var(--g3)" />
+          </linearGradient>
+        </defs>
+        <path d={area} fill="url(#trend-grad)" fillOpacity={0.1} />
+        <path d={line} fill="none" stroke="url(#trend-grad)" strokeWidth={2.5} strokeLinejoin="round" strokeLinecap="round" />
         {data.map((d, i) => (
           <g key={d.month} className="group">
             <rect x={x(i) - 18} y={pad.t} width={36} height={h - pad.t - pad.b} fill="transparent">
               <title>{`${monthLabel(d.month)} : ${fmt(d.average)}/10 (${d.count} essai${d.count > 1 ? "s" : ""})`}</title>
             </rect>
-            <circle cx={x(i)} cy={y(d.average)} r={i === lastIdx ? 5 : 4} fill="var(--surface)" stroke="var(--accent)" strokeWidth={2} className="pointer-events-none transition-[r] group-hover:[r:6]" />
+            <circle cx={x(i)} cy={y(d.average)} r={i === lastIdx ? 5 : 4} fill="var(--surface)" stroke="var(--foreground)" strokeWidth={2} className="pointer-events-none transition-[r] group-hover:[r:6]" />
             {i === lastIdx || data.length <= 6 || i % Math.ceil(data.length / 6) === 0 ? (
               <text x={x(i)} y={h - 8} textAnchor="middle" className="fill-[var(--muted)] text-[10px]">
                 {monthLabel(d.month)}
@@ -106,7 +120,7 @@ export function RatingTrend({ data }: { data: { month: string; average: number; 
             ) : null}
           </g>
         ))}
-        <text x={x(lastIdx)} y={y(data[lastIdx].average) - 12} textAnchor="end" className="fill-[var(--foreground)] font-serif text-[13px]">
+        <text x={x(lastIdx)} y={y(data[lastIdx].average) - 12} textAnchor="end" className="fill-[var(--foreground)] text-[13px] font-semibold">
           {fmt(data[lastIdx].average)}
         </text>
       </svg>

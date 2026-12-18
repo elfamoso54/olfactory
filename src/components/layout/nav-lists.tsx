@@ -39,7 +39,7 @@ export function BottomLinks({ pathname }: { pathname: string }) {
         <Link
           href="/journal/new"
           aria-label="Noter un essai"
-          className="relative flex size-[50px] -translate-y-2 items-center justify-center rounded-full bg-foreground text-background shadow-[0_10px_24px_-8px_rgb(0_0_0/0.45)] transition-transform before:absolute before:-inset-[2px] before:-z-10 before:rounded-full before:bg-[image:var(--grad-ink)] before:opacity-80 active:scale-95"
+          className="flex size-[50px] -translate-y-2 items-center justify-center rounded-full bg-[image:var(--grad-ink)] text-white shadow-[0_10px_24px_-8px_rgb(80_60_120/0.55)] transition-transform active:scale-95"
         >
           <Plus className="size-6" strokeWidth={2} />
         </Link>

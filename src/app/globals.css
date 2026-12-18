@@ -24,7 +24,10 @@
   --danger: #d70015;
   --shadow: 0 0 0;
   /* Dégradé signature : ambre → lavande → bleu brume, très désaturé (sillage) */
-  --grad-ink: linear-gradient(100deg, #b0773f 0%, #9a5fa0 48%, #3f6fb0 100%);
+  --g1: #b0773f;
+  --g2: #9a5fa0;
+  --g3: #3f6fb0;
+  --grad-ink: linear-gradient(100deg, var(--g1) 0%, var(--g2) 48%, var(--g3) 100%);
   --grad-soft: linear-gradient(160deg, #f7f3ee 0%, #f1eef6 50%, #eaf1f8 100%);
   --grad-photo: radial-gradient(120% 90% at 50% 0%, #ffffff 0%, #f5f5f7 55%, #ececf0 100%);
 }
@@ -45,7 +48,10 @@
   --ring: #2997ff;
   --danger: #ff6961;
   --shadow: 0 0 0;
-  --grad-ink: linear-gradient(100deg, #f0b27a 0%, #d79be0 48%, #8ab8ff 100%);
+  --g1: #f0b27a;
+  --g2: #d79be0;
+  --g3: #8ab8ff;
+  --grad-ink: linear-gradient(100deg, var(--g1) 0%, var(--g2) 48%, var(--g3) 100%);
   --grad-soft: linear-gradient(160deg, #1a1714 0%, #17151c 50%, #12171d 100%);
   --grad-photo: radial-gradient(120% 90% at 50% 0%, #ffffff 0%, #f2f2f5 60%, #e6e6ea 100%);
 }
