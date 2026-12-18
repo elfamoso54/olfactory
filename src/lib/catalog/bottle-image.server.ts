@@ -1,7 +1,7 @@
 import "server-only";
 import { createCatalogAdminClient } from "@/lib/supabase/admin.server";
-import { pickBottleImage, pickWebImage, type ObfProduct, type WebImage } from "./bottle-match";
-import { storeBottleFromUrl } from "./bottle-store.server";
+import { pickBottleImage, rankWebImages, type ObfProduct, type WebImage } from "./bottle-match";
+import { downloadImage, hasCleanBackground, storeBottle, storeBottleFromUrl } from "./bottle-store.server";
 
 const RETRY_AFTER_MS = 30 * 24 * 3600 * 1000; // économise le quota Fragella
 
@@ -80,7 +80,7 @@ export async function ensureBottleImage(f: { id: string; brand: string; name: st
   if (!admin) return null;
   // La clé dépend des sources actives : ajouter une clé d'API relance la recherche aussitôt
   const sources = `${(process.env.SERPAPI_KEY ?? process.env.SERAPI_KEY) || process.env.BRAVE_SEARCH_API_KEY ? "w" : ""}${process.env.FRAGELLA_API_KEY ? "f" : ""}`;
-  const cacheKey = `image2:${f.id}:${sources}`;
+  const cacheKey = `image3:${f.id}:${sources}`;
   const { data: tried } = await admin.from("search_cache").select("fetched_at").eq("provider", "img").eq("query_norm", cacheKey).maybeSingle();
   if (tried && Date.now() - new Date(tried.fetched_at).getTime() < RETRY_AFTER_MS) return null;
 
@@ -95,20 +95,21 @@ export async function ensureBottleImage(f: { id: string; brand: string; name: st
   if (!url) {
     try {
       const results = await searchWebImages(`${f.brand} ${f.name} ${f.concentration ?? ""} flacon parfum`.trim());
-      // Plusieurs candidats : on essaie le suivant si le site refuse le téléchargement
+      // Parmi les meilleurs candidats, on préfère un packshot sur fond blanc (comme sur les fiches de référence)
       if (results) {
-        const tried = new Set<string>();
-        for (let i = 0; i < 3; i++) {
-          const pick = pickWebImage(results.filter((r) => !tried.has(r.url)), f);
-          if (!pick) break;
-          tried.add(pick);
-          try {
-            url = await storeBottleFromUrl(f.id, pick, "own");
-            tagWeb = true;
+        let fallback: Buffer | null = null;
+        for (const candidate of rankWebImages(results, f).slice(0, 5)) {
+          const buf = await downloadImage(candidate).catch(() => null);
+          if (!buf) continue;
+          if (await hasCleanBackground(buf)) {
+            fallback = buf;
             break;
-          } catch {
-            url = null;
           }
+          fallback ??= buf;
+        }
+        if (fallback) {
+          url = await storeBottle(f.id, fallback, "web");
+          tagWeb = true;
         }
       }
     } catch {

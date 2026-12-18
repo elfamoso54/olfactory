@@ -23,7 +23,7 @@ export async function prepareBottle(input: Buffer): Promise<Buffer> {
 }
 
 /** Copie la photo dans notre stockage (elle n'expire plus) et l'attache à la fiche. */
-export async function storeBottle(fragranceId: string, input: Buffer, tag: "own" | "obf" | "ai" = "own"): Promise<string> {
+export async function storeBottle(fragranceId: string, input: Buffer, tag: "own" | "obf" | "ai" | "web" = "own"): Promise<string> {
   const admin = createCatalogAdminClient();
   if (!admin) throw new Error("Clé serveur manquante.");
   const data = await prepareBottle(input);
@@ -54,8 +54,28 @@ function assertPublicHttps(raw: string): URL {
   return url;
 }
 
-/** Télécharge une image (lien collé par toi, ou source d'images) puis la range comme ci-dessus. */
-export async function storeBottleFromUrl(fragranceId: string, raw: string, tag: "own" | "obf" | "ai" = "own"): Promise<string> {
+/** Fond uni clair ou transparent dans les quatre coins : photo « packshot », idéale sur l'ivoire. */
+export async function hasCleanBackground(input: Buffer): Promise<boolean> {
+  try {
+    const { data, info } = await sharp(input, { failOn: "none" }).resize(48, 48, { fit: "fill" }).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+    const px = (x: number, y: number) => {
+      const o = (y * info.width + x) * 4;
+      return [data[o], data[o + 1], data[o + 2], data[o + 3]];
+    };
+    const corners = [
+      [1, 1],
+      [46, 1],
+      [1, 46],
+      [46, 46],
+    ].map(([x, y]) => px(x, y));
+    return corners.every(([r, g, b, a]) => a < 20 || (r > 228 && g > 228 && b > 228));
+  } catch {
+    return false;
+  }
+}
+
+/** Télécharge une image (sans la ranger). */
+export async function downloadImage(raw: string): Promise<Buffer> {
   const url = assertPublicHttps(raw);
   const res = await fetch(url, {
     headers: { Accept: "image/avif,image/webp,image/png,image/jpeg,image/*", "User-Agent": "Mozilla/5.0 (Olfactory, application personnelle)" },
@@ -70,14 +90,19 @@ export async function storeBottleFromUrl(fragranceId: string, raw: string, tag: 
   if (!type.startsWith("image/")) throw new Error("Ce lien ne pointe pas vers une image. Fais un clic droit sur la photo > « Copier l'adresse de l'image ».");
   const buf = Buffer.from(await res.arrayBuffer());
   if (buf.length > MAX_INPUT) throw new Error("Image trop lourde (10 Mo maximum).");
-  return storeBottle(fragranceId, buf, tag);
+  return buf;
+}
+
+/** Télécharge une image (lien collé par toi, ou source d'images) puis la range comme ci-dessus. */
+export async function storeBottleFromUrl(fragranceId: string, raw: string, tag: "own" | "obf" | "ai" | "web" = "own"): Promise<string> {
+  return storeBottle(fragranceId, await downloadImage(raw), tag);
 }
 
 /** Origine d'une image, lue dans son chemin de stockage ou son adresse. */
-export function imageOrigin(url: string | null): "own" | "obf" | "ai" | "external" | null {
+export function imageOrigin(url: string | null): "own" | "obf" | "ai" | "web" | "external" | null {
   if (!url) return null;
-  const m = url.match(/\/bottles\/[^/]+\/(own|obf|ai)-\d+\.webp/);
-  if (m) return m[1] as "own" | "obf" | "ai";
+  const m = url.match(/\/bottles\/[^/]+\/(own|obf|ai|web)-\d+\.webp/);
+  if (m) return m[1] as "own" | "obf" | "ai" | "web";
   if (url.includes("/bottles/")) return "own";
   if (url.startsWith("https://images.openbeautyfacts.org/")) return "obf";
   return "external";

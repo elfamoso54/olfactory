@@ -78,28 +78,33 @@ const FLANKERS = new Set(
  * Les photos du site de la marque passent en premier. Rend null plutôt qu'une photo douteuse.
  */
 export function pickWebImage(results: WebImage[], target: { brand: string; name: string; concentration: string | null }): string | null {
+  return rankWebImages(results, target)[0] ?? null;
+}
+
+/** Tous les candidats acceptables, du plus sûr au moins sûr. */
+export function rankWebImages(results: WebImage[], target: { brand: string; name: string; concentration: string | null }): string[] {
   const nameWords = words(target.name);
   const brandWords = words(target.brand);
-  if (!nameWords.length) return null;
+  if (!nameWords.length) return [];
   const allowedFlankers = new Set(normalize(`${target.name} ${target.concentration ?? ""}`).split(" "));
   const brandSlug = normalize(target.brand).replace(/ /g, "");
 
-  let best: { url: string; score: number } | null = null;
-  for (const r of results) {
-    if (!/^https:\/\//.test(r.url)) continue;
-    if ((r.width && r.width < 300) || (r.height && r.height < 300)) continue;
+  const ranked: { url: string; score: number; i: number }[] = [];
+  results.forEach((r, i) => {
+    if (!/^https:\/\//.test(r.url)) return;
+    if ((r.width && r.width < 300) || (r.height && r.height < 300)) return;
     const text = normalize(`${r.title} ${decodeURIComponent(r.url).replace(/[-_/.]/g, " ")}`);
     const have = new Set(text.split(" "));
-    if (!nameWords.every((w) => have.has(w))) continue;
-    if (!brandWords.every((w) => have.has(w)) && !normalize(r.source).replace(/ /g, "").includes(brandSlug)) continue;
+    if (!nameWords.every((w) => have.has(w))) return;
+    if (!brandWords.every((w) => have.has(w)) && !normalize(r.source).replace(/ /g, "").includes(brandSlug)) return;
     const titleWords = normalize(r.title).split(" ");
-    if (titleWords.some((w) => FLANKERS.has(w) && !allowedFlankers.has(w) && !["eau", "parfum", "le", "l", "leau"].includes(w))) continue;
-    if (/coffret|gift set|candle|bougie|body lotion|shower gel|deodorant/i.test(r.title)) continue;
+    if (titleWords.some((w) => FLANKERS.has(w) && !allowedFlankers.has(w) && !["eau", "parfum", "le", "l", "leau"].includes(w))) return;
+    if (/coffret|gift set|candle|bougie|body lotion|shower gel|deodorant/i.test(r.title)) return;
     let score = 1;
     if (normalize(r.source).replace(/ /g, "").includes(brandSlug)) score += 2; // site officiel
     if (r.width && r.height && r.height >= r.width) score += 0.5; // cadrage portrait de flacon
     if (/box|coffret|ambi|lifestyle|model|mood|campaign|pyramide/i.test(r.url)) score -= 1.5; // boîte, mise en scène
-    if (!best || score > best.score) best = { url: r.url, score };
-  }
-  return best?.url ?? null;
+    ranked.push({ url: r.url, score, i });
+  });
+  return ranked.sort((a, b) => b.score - a.score || a.i - b.i).map((r) => r.url);
 }
