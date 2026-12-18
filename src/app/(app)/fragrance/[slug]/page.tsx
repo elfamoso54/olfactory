@@ -10,6 +10,8 @@ import { getFragranceBySlug } from "@/features/discover/queries";
 import { getSimilarFromProviders } from "@/lib/catalog/service";
 import { FragranceActions } from "@/features/discover/fragrance-actions";
 import { ensureBottleImage } from "@/lib/catalog/bottle-image.server";
+import { uploadBottlePhoto } from "@/features/discover/bottle-photo-actions";
+import { BottlePhotoButton } from "@/features/discover/bottle-photo-button";
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
   const f = await getFragranceBySlug((await params).slug);
@@ -51,6 +53,7 @@ export default async function FragrancePage({ params }: { params: Promise<{ slug
               , licence CC BY-SA
             </figcaption>
           ) : null}
+          <BottlePhotoButton action={uploadBottlePhoto.bind(null, f.id, f.slug)} label={imageUrl ? "Remplacer par ma photo" : "Ajouter ma photo du flacon"} />
         </figure>
 
         <div>

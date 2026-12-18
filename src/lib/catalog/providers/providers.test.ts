@@ -86,3 +86,35 @@ describe("Noteboxd (lecture tolérante)", () => {
     ]);
   });
 });
+
+import { parseTenmlPerfume, parseTenmlSearch, parseTenmlSimilar, splitConcentration } from "./tenml";
+
+describe("10ML", () => {
+  it("sépare la concentration du nom", () => {
+    expect(splitConcentration("Hibiscus Mahajád EDP")).toEqual({ name: "Hibiscus Mahajád", concentration: "EDP" });
+    expect(splitConcentration("Aventus")).toEqual({ name: "Aventus", concentration: null });
+  });
+
+  it("lit la recherche", () => {
+    const hits = parseTenmlSearch({ results: [{ id: "maison-crivelli-hibiscus-mahajad-edp", name: "Hibiscus Mahajád EDP", house: "Maison Crivelli", family: "Floral woody" }] });
+    expect(hits[0]).toMatchObject({ provider: "tenml", externalId: "maison-crivelli-hibiscus-mahajad-edp", brand: "Maison Crivelli" });
+  });
+
+  it("lit une fiche détaillée sans rien inventer", () => {
+    const json = {
+      found: true,
+      perfume: {
+        id: "x", name: "Hibiscus Mahajád EDP", house: "Maison Crivelli", gender: "unisex", family: "Floral woody",
+        accords: ["floral", "woody"], key_notes: ["damask rose"], character: "A vivid hibiscus.", concentration: "EDP",
+        pyramid: { top: ["black currant", "hibiscus"], heart: ["damask rose"], base: ["leather"] },
+      },
+      similar: [{ id: "y", name: "Ibisco Nirvana", house: "Paris Corner", shared_notes: ["hibiscus"] }],
+    };
+    const f = parseTenmlPerfume("x", json)!;
+    expect(f).toMatchObject({ name: "Hibiscus Mahajád", concentration: "EDP", year: null, imageUrl: null });
+    expect(f.notes.top).toEqual(["black currant", "hibiscus"]);
+    expect(f.accords).toEqual([{ name: "floral", strength: null }, { name: "woody", strength: null }]);
+    expect(parseTenmlSimilar(json)[0]).toMatchObject({ externalId: "y", reason: "Notes communes : hibiscus" });
+    expect(parseTenmlPerfume("z", { found: false })).toBeNull();
+  });
+});

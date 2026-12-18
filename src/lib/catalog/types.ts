@@ -1,6 +1,6 @@
 /** Modèle interne d'un parfum, indépendant de tout fournisseur. */
 
-export type ProviderId = "scento" | "noteboxd";
+export type ProviderId = "tenml" | "scento" | "noteboxd";
 export type Confidence = "verified" | "community" | "predicted";
 export type NoteLayer = "top" | "heart" | "base" | "flat";
 

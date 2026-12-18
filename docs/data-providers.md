@@ -6,7 +6,7 @@ Contrainte : gratuit, légal, sans scraping de Fragrantica.
 | --- | --- | --- | --- |
 | Scento | sans clé | `verified` (pyramides publiées par les maisons) | actif par défaut |
 | Noteboxd | clé gratuite `nb_…`, quota journalier | `community` | actif si `NOTEBOXD_API_KEY` est défini |
-| 10ML Fragrance Index | sans clé | — | non branché : endpoints non documentés publiquement |
+| 10ML Fragrance Index | sans clé, crédit « Data: 10ML Fragrance Index » | `community` | actif, source principale (6 000+ parfums, pas de photos) |
 | Fragella | 20 requêtes/mois gratuites | `predicted` possible | non branché |
 
 ## Ajouter une source

@@ -1,4 +1,12 @@
 export function AccordBars({ accords }: { accords: { name: string; strength: number | null }[] }) {
+  if (accords.every((a) => a.strength === null)) {
+    return (
+      <div>
+        <p className="font-serif text-xl leading-snug">{accords.map((a) => a.name).join(", ")}</p>
+        <p className="mt-2 text-xs text-muted">Du plus au moins marqué, selon la source (intensité chiffrée non publiée).</p>
+      </div>
+    );
+  }
   const sorted = [...accords].sort((a, b) => (b.strength ?? 0) - (a.strength ?? 0));
   return (
     <ul className="space-y-3">

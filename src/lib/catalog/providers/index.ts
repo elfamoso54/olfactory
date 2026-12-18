@@ -2,9 +2,10 @@ import "server-only";
 import type { FragranceProvider, ProviderId } from "../types";
 import { noteboxdProvider } from "./noteboxd";
 import { scentoProvider } from "./scento";
+import { tenmlProvider } from "./tenml";
 
 /** Ordre de priorité : la première source configurée répond en premier. Ajouter une source = ajouter une ligne. */
-const ALL: FragranceProvider[] = [noteboxdProvider, scentoProvider];
+const ALL: FragranceProvider[] = [tenmlProvider, noteboxdProvider, scentoProvider];
 
 export function activeProviders(): FragranceProvider[] {
   return ALL.filter((p) => p.isConfigured());
