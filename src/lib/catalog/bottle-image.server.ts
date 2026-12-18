@@ -43,14 +43,14 @@ async function searchFragella(query: string): Promise<ObfProduct[] | null> {
 }
 
 /** Recherche d'images web : SerpApi (Google Images, 250/mois gratuits) ou Brave (crédit mensuel gratuit). */
-async function searchWebImages(query: string): Promise<WebImage[] | null> {
+export async function searchWebImages(query: string): Promise<WebImage[] | null> {
   const serp = (process.env.SERPAPI_KEY ?? process.env.SERAPI_KEY);
   const brave = process.env.BRAVE_SEARCH_API_KEY;
   if (serp) {
     const url = new URL("https://serpapi.com/search.json");
     url.search = new URLSearchParams({ engine: "google_images", q: query, hl: "fr", gl: "fr", api_key: serp }).toString();
     const res = await fetch(url, { signal: AbortSignal.timeout(12000), cache: "no-store" });
-    if (!res.ok) return null;
+    if (!res.ok) throw new Error(`SerpApi ${res.status}: ${(await res.text()).slice(0, 200)}`);
     const json = (await res.json()) as { images_results?: { original?: string; title?: string; source?: string; link?: string; original_width?: number; original_height?: number }[] };
     return (json.images_results ?? []).slice(0, 30).flatMap((r) =>
       r.original ? [{ url: r.original, title: r.title ?? "", source: `${r.source ?? ""} ${r.link ?? ""}`, width: r.original_width ?? null, height: r.original_height ?? null }] : [],
