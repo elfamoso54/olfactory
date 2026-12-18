@@ -112,8 +112,8 @@ describe("10ML", () => {
     };
     const f = parseTenmlPerfume("x", json)!;
     expect(f).toMatchObject({ name: "Hibiscus Mahajád", concentration: "EDP", year: null, imageUrl: null });
-    expect(f.notes.top).toEqual(["black currant", "hibiscus"]);
-    expect(f.accords).toEqual([{ name: "floral", strength: null }, { name: "woody", strength: null }]);
+    expect(f.notes.top).toEqual(["Black currant", "Hibiscus"]);
+    expect(f.accords).toEqual([{ name: "Floral", strength: null }, { name: "Woody", strength: null }]);
     expect(parseTenmlSimilar(json)[0]).toMatchObject({ externalId: "y", reason: "Notes communes : hibiscus" });
     expect(parseTenmlPerfume("z", { found: false })).toBeNull();
   });

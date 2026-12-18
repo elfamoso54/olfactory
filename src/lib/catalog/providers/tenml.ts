@@ -9,6 +9,10 @@ import { fetchJson, first, list, names, obj, str } from "./http";
 const BASE = "https://mcp.10ml.com/api/v1";
 export const TENML_CREDIT_URL = "https://10ml.com/perfume-api";
 
+/** « black currant » → « Black currant » (la source écrit tout en minuscules). */
+const cap = (s: string) => s.charAt(0).toLocaleUpperCase("fr") + s.slice(1);
+const caps = (v: unknown) => names(v).map(cap);
+
 const CONC_SUFFIX = /\s+(EDP|EDT|EDC|Extrait|Extrait de Parfum|Parfum|Eau de Parfum|Eau de Toilette|Cologne|Elixir)$/i;
 
 /** « Hibiscus Mahajád EDP » → { name: « Hibiscus Mahajád », concentration: « EDP » } */
@@ -43,14 +47,14 @@ export function parseTenmlPerfume(externalId: string, json: unknown): ProviderFr
   const notes = emptyNotes();
   const pyramid = obj(p.pyramid);
   if (pyramid) {
-    notes.top = names(pyramid.top);
-    notes.heart = names(first(pyramid, "heart", "middle"));
-    notes.base = names(pyramid.base);
+    notes.top = caps(pyramid.top);
+    notes.heart = caps(first(pyramid, "heart", "middle"));
+    notes.base = caps(pyramid.base);
   }
-  if (!notes.top.length && !notes.heart.length && !notes.base.length) notes.flat = names(p.key_notes);
+  if (!notes.top.length && !notes.heart.length && !notes.base.length) notes.flat = caps(p.key_notes);
 
   // Accords listés du plus au moins marqué, sans valeur chiffrée : on ne l'invente pas.
-  const accords = names(p.accords).map((name) => ({ name, strength: null }));
+  const accords = caps(p.accords).map((name) => ({ name, strength: null }));
 
   return {
     provider: "tenml",
