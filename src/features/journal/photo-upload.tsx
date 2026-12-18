@@ -40,7 +40,7 @@ export function PhotoUpload({ action }: { action: (s: FormState, f: FormData) =>
         type="button"
         onClick={() => input.current?.click()}
         disabled={pending}
-        className="flex aspect-square w-full flex-col items-center justify-center gap-1 rounded-xl border border-dashed border-border text-xs text-muted hover:text-foreground disabled:opacity-50"
+        className="flex aspect-square w-full flex-col items-center justify-center gap-1 border border-dashed border-border text-xs text-muted hover:text-foreground disabled:opacity-50"
       >
         <Camera className="size-5" strokeWidth={1.5} aria-hidden />
         {pending ? "Envoi…" : "Ajouter"}

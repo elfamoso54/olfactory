@@ -17,7 +17,7 @@ export function EntryForm({ entry, action, knownTags }: { entry: JournalEntry; a
     <form action={formAction} className="space-y-8">
       <RatingInput name="overall_rating" label="Note globale" size="lg" defaultValue={entry.overall_rating} />
 
-      <details className="group rounded-[var(--radius-card)] border border-border bg-surface" open={filled > 0}>
+      <details className="group border-y border-border" open={filled > 0}>
         <summary className="flex cursor-pointer list-none items-center justify-between p-5 text-sm font-medium">
           Critères détaillés
           <span className="text-xs font-normal text-muted">{filled ? `${filled} / 9 renseignés` : "facultatifs"}</span>

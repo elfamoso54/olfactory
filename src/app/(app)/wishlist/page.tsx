@@ -20,8 +20,7 @@ export default function WishlistPage({ searchParams }: { searchParams: Promise<{
   return (
     <>
       <PageHeader
-        eyebrow="Wishlist"
-        title="Mes envies"
+        title="Envies"
         action={
           <Button asChild size="sm">
             <Link href="/wishlist/new">
@@ -85,7 +84,7 @@ async function Wishes({ searchParams }: { searchParams: Promise<{ sort?: string 
 
       {bought.length ? (
         <section className="mt-12">
-          <h2 className="mb-3 font-serif text-2xl font-semibold">Achetées</h2>
+          <h2 className="mb-3 section-title">Achetées</h2>
           <ul className="divide-y divide-border border-y border-border">
             {bought.map((w) => (
               <li key={w.id} className="flex items-center justify-between gap-3 py-3 text-sm">
@@ -93,7 +92,7 @@ async function Wishes({ searchParams }: { searchParams: Promise<{ sort?: string 
                   {w.fragrance.name} <span className="text-muted">· {w.fragrance.brand}</span>
                 </span>
                 {w.collection_item_id ? (
-                  <Link href={`/collection/${w.collection_item_id}`} className="shrink-0 text-accent underline-offset-4 hover:underline">
+                  <Link href={`/collection/${w.collection_item_id}`} className="shrink-0 text-foreground underline decoration-border underline-offset-4 hover:decoration-foreground">
                     le {frDate(w.purchased_at)}
                   </Link>
                 ) : (
@@ -123,9 +122,9 @@ function WishRow({ w }: { w: Wish }) {
         <div className="flex items-start justify-between gap-3">
           <Link href={`/wishlist/${w.id}`} className="min-w-0">
             <span className="block text-[11px] uppercase tracking-[0.14em] text-muted">{f.brand}</span>
-            <span className="block truncate font-serif text-lg font-semibold">{f.name}</span>
+            <span className="block truncate font-serif text-lg font-normal">{f.name}</span>
           </Link>
-          <span className={w.priority === 1 ? "shrink-0 text-xs font-medium text-accent" : "shrink-0 text-xs text-muted"}>{PRIORITY[w.priority]}</span>
+          <span className={w.priority === 1 ? "shrink-0 text-xs font-semibold" : "shrink-0 text-xs text-muted"}>{PRIORITY[w.priority]}</span>
         </div>
         <p className="tabular mt-1 text-xs text-muted">
           {w.indicative_price !== null ? `Indicatif ${eur(w.indicative_price)}` : "Prix indicatif non renseigné"}
@@ -133,7 +132,7 @@ function WishRow({ w }: { w: Wish }) {
           {` · ajouté le ${frDate(w.created_at)}`}
         </p>
         {w.comment ? <p className="mt-1 line-clamp-2 text-sm">{w.comment}</p> : null}
-        <Link href={`/collection/new?${buy}`} className="mt-2 inline-block text-sm text-accent underline-offset-4 hover:underline">
+        <Link href={`/collection/new?${buy}`} className="mt-2 inline-block text-sm text-foreground underline decoration-border underline-offset-4 hover:decoration-foreground">
           Je l&apos;ai acheté → ajouter à ma collection
         </Link>
       </div>

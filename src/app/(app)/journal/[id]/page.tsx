@@ -42,7 +42,7 @@ async function Entry({ params, searchParams }: { params: Promise<{ id: string }>
   return (
     <article>
       {isNew ? (
-        <p role="status" className="mb-6 rounded-xl border border-border bg-surface px-4 py-3 text-sm">
+        <p role="status" className="mb-6 border-l-2 border-foreground py-1 pl-3 text-sm">
           Découverte enregistrée. Complète-la maintenant ou plus tard.
         </p>
       ) : null}
@@ -51,13 +51,13 @@ async function Entry({ params, searchParams }: { params: Promise<{ id: string }>
         <BottleImage src={e.fragrance.imageUrl} alt={e.fragrance.name} sizes="128px" />
         <div className="min-w-0">
           <p className="text-xs font-medium uppercase tracking-[0.18em] text-muted">{e.fragrance.brand}</p>
-          <h1 className="font-serif text-3xl font-semibold leading-tight sm:text-4xl">{e.fragrance.name}</h1>
+          <h1 className="font-serif text-3xl font-normal leading-tight sm:text-3xl">{e.fragrance.name}</h1>
           <p className="mt-1 text-sm text-muted">
             Testé le {frDate(e.tested_on)}
             {e.owned ? " · dans ta collection" : ""}
           </p>
           {e.fragrance.slug ? (
-            <Link href={`/fragrance/${e.fragrance.slug}`} className="mt-1 inline-block text-sm text-accent underline-offset-4 hover:underline">
+            <Link href={`/fragrance/${e.fragrance.slug}`} className="mt-1 inline-block text-sm text-foreground underline decoration-border underline-offset-4 hover:decoration-foreground">
               Pyramide et fiche du parfum
             </Link>
           ) : null}
@@ -68,13 +68,13 @@ async function Entry({ params, searchParams }: { params: Promise<{ id: string }>
       <EntryForm entry={e} action={updateEntry.bind(null, e.id)} knownTags={tags} />
 
       <section className="mt-12" aria-labelledby="timeline">
-        <h2 id="timeline" className="mb-1 font-serif text-2xl font-semibold">Évolution sur la peau</h2>
+        <h2 id="timeline" className="mb-1 section-title">Évolution sur la peau</h2>
         <p className="mb-4 text-xs text-muted">Note tes impressions au fil des heures : l&apos;historique est conservé.</p>
         {impressions.length ? (
           <ol className="mb-4 space-y-3 border-l border-border pl-5">
             {impressions.map((i) => (
               <li key={i.id} className="relative">
-                <span className="absolute -left-[1.6rem] top-1.5 size-2.5 rounded-full bg-accent" aria-hidden />
+                <span className="absolute -left-[1.6rem] top-1.5 size-2.5 bg-accent" aria-hidden />
                 <p className="flex items-baseline justify-between gap-3 text-sm font-medium">
                   {MOMENTS[i.moment]}
                   {i.rating !== null ? <span className="tabular text-muted">{i.rating.toLocaleString("fr-FR")} /10</span> : null}
@@ -89,13 +89,13 @@ async function Entry({ params, searchParams }: { params: Promise<{ id: string }>
       </section>
 
       <section className="mt-12" aria-labelledby="photos">
-        <h2 id="photos" className="mb-4 font-serif text-2xl font-semibold">Photos</h2>
+        <h2 id="photos" className="mb-4 section-title">Photos</h2>
         <ul className="grid grid-cols-3 gap-3 sm:grid-cols-4">
           {photos.map((p) => (
-            <li key={p.id} className="relative aspect-square overflow-hidden rounded-xl bg-surface-muted">
+            <li key={p.id} className="relative aspect-square overflow-hidden bg-surface-muted">
               {p.url ? <Image src={p.url} alt="Photo personnelle" fill sizes="200px" className="object-cover" unoptimized /> : null}
               <form action={deletePhoto.bind(null, e.id, p.id)} className="absolute right-1.5 top-1.5">
-                <button type="submit" aria-label="Supprimer la photo" className="rounded-full bg-background/90 p-1.5 text-foreground">
+                <button type="submit" aria-label="Supprimer la photo" className="bg-background/90 p-1.5 text-foreground">
                   <Trash2 className="size-3.5" />
                 </button>
               </form>
@@ -109,11 +109,11 @@ async function Entry({ params, searchParams }: { params: Promise<{ id: string }>
 
       {history.length ? (
         <section className="mt-12" aria-labelledby="history">
-          <h2 id="history" className="mb-3 font-serif text-2xl font-semibold">Autres essais de ce parfum</h2>
+          <h2 id="history" className="mb-3 section-title">Autres essais de ce parfum</h2>
           <ul className="divide-y divide-border border-y border-border">
             {history.map((h) => (
               <li key={h.id}>
-                <Link href={`/journal/${h.id}`} className="flex justify-between py-3 text-sm hover:text-accent">
+                <Link href={`/journal/${h.id}`} className="flex justify-between py-3 text-sm hover:opacity-70">
                   <span>{frDate(h.tested_on)}</span>
                   <span className="tabular text-muted">{h.overall_rating === null ? "non noté" : `${h.overall_rating.toLocaleString("fr-FR")} /10`}</span>
                 </Link>

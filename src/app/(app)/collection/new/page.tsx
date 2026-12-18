@@ -12,7 +12,7 @@ type Params = { fragrance?: string; manual?: string; wish?: string; price?: stri
 export default function NewCollectionItemPage({ searchParams }: { searchParams: Promise<Params> }) {
   return (
     <div className="max-w-2xl">
-      <PageHeader eyebrow="My Collection" title="Ajouter un flacon" />
+      <PageHeader eyebrow="Collection" title="Ajouter un flacon" />
       <Suspense>
         <Form searchParams={searchParams} />
       </Suspense>

@@ -14,7 +14,7 @@ export function ThemeToggle() {
     <button
       type="button"
       onClick={() => setTheme(dark ? "light" : "dark")}
-      className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm text-muted transition-colors hover:text-foreground"
+      className="flex items-center gap-3 px-3 py-2.5 text-sm text-muted transition-colors hover:text-foreground"
     >
       {dark ? <Sun className="size-[18px]" strokeWidth={1.5} aria-hidden /> : <Moon className="size-[18px]" strokeWidth={1.5} aria-hidden />}
       {mounted ? (dark ? "Mode clair" : "Mode sombre") : "Thème"}

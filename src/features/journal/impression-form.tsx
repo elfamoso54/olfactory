@@ -14,7 +14,7 @@ export function ImpressionForm({ action, suggested }: { action: (s: FormState, f
   }, [state]);
 
   return (
-    <form ref={ref} action={formAction} className="space-y-3 rounded-[var(--radius-card)] border border-border bg-surface p-4">
+    <form ref={ref} action={formAction} className="space-y-3 border-y border-border py-4">
       <div className="grid grid-cols-[1fr_6rem] gap-3">
         <Select name="moment" defaultValue={suggested} aria-label="Moment">
           {Object.entries(MOMENTS).map(([v, l]) => (
@@ -28,7 +28,7 @@ export function ImpressionForm({ action, suggested }: { action: (s: FormState, f
           inputMode="decimal"
           placeholder="/10"
           aria-label="Note de ce moment, sur 10"
-          className="h-11 rounded-xl border border-border bg-surface px-3 text-center text-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:text-sm"
+          className="h-12 border border-border bg-transparent px-3 text-center text-base focus-visible:border-foreground focus-visible:outline-none sm:text-sm"
         />
       </div>
       <Textarea name="text" rows={3} placeholder="Ce que tu sens maintenant…" aria-label="Impression" />

@@ -3,12 +3,12 @@ import { PageHeader } from "@/components/ui/page-header";
 import { QuickAddForm } from "@/features/journal/quick-add-form";
 import { getPrefill } from "@/features/shared/prefill";
 
-export const metadata = { title: "Nouvelle découverte" };
+export const metadata = { title: "Noter un essai" };
 
 export default function NewEntryPage({ searchParams }: { searchParams: Promise<{ fragrance?: string }> }) {
   return (
     <div className="mx-auto max-w-lg">
-      <PageHeader eyebrow="Scent Journal" title="Nouvelle découverte" />
+      <PageHeader eyebrow="Journal" title="Noter un essai" />
       <Suspense>
         <Form searchParams={searchParams} />
       </Suspense>

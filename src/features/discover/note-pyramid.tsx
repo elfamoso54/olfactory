@@ -22,28 +22,21 @@ export function NotePyramid({ top, heart, base, flat }: { top: string[]; heart: 
   if (!hasPyramid) return <DataMissing label="Pyramide non renseignée par la source" />;
 
   return (
-    <ol className="space-y-3">
-      {layers.map((l, i) => (
-        <li key={l.key} className="rounded-xl border border-border bg-surface p-4" style={{ marginInline: `${(2 - i) * 4}%` }}>
-          <div className="mb-3 flex items-baseline justify-between gap-2">
-            <span className="font-serif text-lg font-semibold">{l.label}</span>
-            <span className="text-xs text-muted">{l.hint}</span>
-          </div>
-          {l.notes.length ? <NoteChips notes={l.notes} /> : <DataMissing />}
-        </li>
+    <dl className="divide-y divide-border border-y border-border">
+      {layers.map((l) => (
+        <div key={l.key} className="grid grid-cols-[4.5rem_minmax(0,1fr)] gap-4 py-3.5">
+          <dt className="text-[15px] text-muted" title={l.hint}>
+            {l.label}
+          </dt>
+          <dd className="text-[15px] leading-relaxed">{l.notes.length ? l.notes.join(", ") : <DataMissing />}</dd>
+        </div>
       ))}
-    </ol>
+    </dl>
   );
 }
 
 function NoteChips({ notes }: { notes: string[] }) {
   return (
-    <ul className="flex flex-wrap gap-2">
-      {notes.map((n) => (
-        <li key={n} className="rounded-full border border-border px-3 py-1 text-sm">
-          {n}
-        </li>
-      ))}
-    </ul>
+    <p className="text-[15px] leading-relaxed">{notes.join(", ")}</p>
   );
 }

@@ -21,7 +21,7 @@ export function QuickAddForm({ initial = null, walkId, shops = [] }: { initial?:
           name="place"
           defaultValue={shops.at(-1)}
           aria-label="Parfumerie"
-          className="h-11 w-full rounded-xl border border-border bg-surface px-4 text-base sm:text-sm"
+          className="h-12 w-full border border-border bg-transparent px-4 text-base sm:text-sm"
         >
           {shops.map((s) => (
             <option key={s}>{s}</option>
@@ -37,7 +37,7 @@ export function QuickAddForm({ initial = null, walkId, shops = [] }: { initial?:
       <FormError message={state.error} />
       {state.saved && walkId ? <p className="text-sm text-muted">Ajouté. Parfum suivant ?</p> : null}
       <Button type="submit" size="lg" className="w-full" disabled={pending}>
-        {pending ? "Enregistrement…" : "Enregistrer la découverte"}
+        {pending ? "Enregistrement…" : "Enregistrer"}
       </Button>
       {!walkId ? <p className="text-center text-xs text-muted">Critères, photos et impressions se complètent ensuite.</p> : null}
     </form>

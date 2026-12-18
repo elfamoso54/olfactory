@@ -29,7 +29,7 @@ async function Wish({ params }: { params: Promise<{ id: string }> }) {
   return (
     <>
       <p className="text-xs font-medium uppercase tracking-[0.18em] text-muted">{w.fragrance.brand}</p>
-      <h1 className="mb-8 font-serif text-4xl font-semibold">{w.fragrance.name}</h1>
+      <h1 className="mb-8 font-serif text-3xl font-normal">{w.fragrance.name}</h1>
       <WishForm action={updateWish.bind(null, w.id)} withPicker={false} defaults={w} submitLabel="Enregistrer" />
       <form action={deleteWish.bind(null, w.id)} className="mt-10 border-t border-border pt-6">
         <Button type="submit" variant="ghost" size="sm" className="text-danger">

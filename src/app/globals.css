@@ -4,31 +4,31 @@
 
 /* Olfactory design tokens — see docs/design-system.md */
 :root {
-  --background: #f5f1e9;      /* ivoire */
+  --background: #ffffff;
   --surface: #ffffff;
-  --surface-muted: #ece5d9;
-  --border: #ded2c0;          /* sable */
-  --foreground: #352820;      /* brun profond — 12.6:1 */
-  --muted: #6b5e52;           /* taupe foncé — 5.6:1 */
-  --decorative: #948577;      /* taupe — décoratif seulement (3.2:1) */
-  --accent: #713d43;          /* bordeaux — 7.6:1 */
+  --surface-muted: #f4f4f4;
+  --border: #e6e6e6;          /* filets */
+  --foreground: #111111;      /* encre — 18.9:1 */
+  --muted: #6e6e6e;           /* gris — 5.1:1 */
+  --decorative: #9a9a9a;      /* décoratif seulement */
+  --accent: #111111;          /* actions : noir */
   --accent-foreground: #ffffff;
-  --ring: #713d43;
-  --danger: #9b2c2c;
+  --ring: #111111;
+  --danger: #a3271f;
 }
 
 .dark {
-  --background: #1c1714;
-  --surface: #26201c;
-  --surface-muted: #2f2823;
-  --border: #3a312b;
-  --foreground: #ede6da;      /* 14.3:1 */
-  --muted: #a89a8c;           /* 6.5:1 */
-  --decorative: #948577;
-  --accent: #c98a8f;          /* vieux rose — 6.4:1 */
-  --accent-foreground: #1c1714;
-  --ring: #c98a8f;
-  --danger: #e08a8a;
+  --background: #0e0e0e;
+  --surface: #0e0e0e;
+  --surface-muted: #1c1c1c;
+  --border: #2a2a2a;
+  --foreground: #f2f2f2;      /* 17.6:1 */
+  --muted: #a0a0a0;           /* 7.7:1 */
+  --decorative: #6a6a6a;
+  --accent: #f2f2f2;
+  --accent-foreground: #0e0e0e;
+  --ring: #f2f2f2;
+  --danger: #ef8a80;
 }
 
 @theme inline {
@@ -44,8 +44,8 @@
   --color-ring: var(--ring);
   --color-danger: var(--danger);
   --font-sans: var(--font-inter);
-  --font-serif: var(--font-cormorant);
-  --radius-card: 12px;
+  --font-serif: var(--font-baskerville);
+  --radius-card: 0px;
 }
 
 html {
@@ -57,6 +57,16 @@ body {
   color: var(--foreground);
   font-family: var(--font-inter), system-ui, sans-serif;
   font-feature-settings: "cv11", "ss01";
+}
+
+/* Intitulé de section : petites capitales espacées, façon édition */
+.section-title {
+  font-family: var(--font-inter), system-ui, sans-serif;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--muted);
 }
 
 .tabular {

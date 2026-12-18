@@ -21,8 +21,7 @@ export default function CollectionPage({ searchParams }: { searchParams: Promise
   return (
     <>
       <PageHeader
-        eyebrow="My Collection"
-        title="Mon dressing"
+        title="Collection"
         action={
           <Button asChild size="sm">
             <Link href="/collection/new">
@@ -124,10 +123,10 @@ async function Collection({ searchParams }: { searchParams: Promise<Params> }) {
         <ul className="divide-y divide-border border-y border-border">
           {rows.map((r) => (
             <li key={r.id}>
-              <Link href={`/collection/${r.id}`} className="grid grid-cols-[1fr_auto] gap-x-4 gap-y-0.5 py-3 hover:bg-surface-muted/50 sm:grid-cols-[2fr_1fr_1fr_auto]">
+              <Link href={`/collection/${r.id}`} className="grid grid-cols-[1fr_auto] gap-x-4 gap-y-0.5 py-3 hover:opacity-70 sm:grid-cols-[2fr_1fr_1fr_auto]">
                 <span className="min-w-0">
                   <span className="block text-[11px] uppercase tracking-[0.14em] text-muted">{r.brand}</span>
-                  <span className="block truncate font-serif text-lg font-semibold">{r.name}</span>
+                  <span className="block truncate font-serif text-lg font-normal">{r.name}</span>
                 </span>
                 <span className="tabular self-center text-right text-sm sm:order-last">{eur(r.price)}</span>
                 <span className="self-center text-xs text-muted">{[r.size_ml ? `${r.size_ml} ml` : null, r.concentration].filter(Boolean).join(" · ") || "—"}</span>
@@ -143,12 +142,12 @@ async function Collection({ searchParams }: { searchParams: Promise<Params> }) {
 
 function MiniList({ title, items }: { title: string; items: { id: string; name: string; brand: string; right: string }[] }) {
   return (
-    <div className="col-span-2 rounded-[var(--radius-card)] border border-border bg-surface p-4">
+    <div className="col-span-2 border-y border-border py-4">
       <p className="mb-2 text-xs text-muted">{title}</p>
       <ul className="space-y-1.5">
         {items.map((i) => (
           <li key={i.id}>
-            <Link href={`/collection/${i.id}`} className="flex justify-between gap-3 text-sm hover:text-accent">
+            <Link href={`/collection/${i.id}`} className="flex justify-between gap-3 text-sm hover:opacity-70">
               <span className="truncate">
                 {i.name} <span className="text-muted">· {i.brand}</span>
               </span>

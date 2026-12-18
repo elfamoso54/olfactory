@@ -41,8 +41,8 @@ export function WishForm({
               <input type="radio" name="priority" value={v} defaultChecked={(defaults.priority ?? 2) === v} className="peer sr-only" />
               <span
                 className={cn(
-                  "flex h-11 items-center justify-center rounded-xl border border-border bg-surface text-sm transition-colors",
-                  "peer-checked:border-accent peer-checked:text-accent peer-focus-visible:ring-2 peer-focus-visible:ring-ring",
+                  "flex h-11 items-center justify-center border border-border text-sm transition-colors",
+                  "peer-checked:border-foreground peer-checked:bg-foreground peer-checked:text-background peer-focus-visible:ring-2 peer-focus-visible:ring-ring",
                 )}
               >
                 {label}

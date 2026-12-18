@@ -60,13 +60,13 @@ export function FragrancePicker({ initial = null, autoFocus = false }: { initial
 
   if (picked) {
     return (
-      <div className="flex items-center justify-between gap-3 rounded-xl border border-border bg-surface p-4">
+      <div className="flex items-center justify-between gap-3 border-y border-border py-4">
         <HiddenPick hit={picked} />
         <div className="min-w-0">
           <p className="text-[11px] uppercase tracking-[0.14em] text-muted">{picked.brand}</p>
-          <p className="truncate font-serif text-xl font-semibold">{picked.label}</p>
+          <p className="truncate font-serif text-xl font-normal">{picked.label}</p>
         </div>
-        <button type="button" onClick={() => setPicked(null)} className="shrink-0 rounded-full p-2 text-muted hover:bg-surface-muted" aria-label="Changer de parfum">
+        <button type="button" onClick={() => setPicked(null)} className="shrink-0 p-2 text-muted hover:opacity-70" aria-label="Changer de parfum">
           <X className="size-4" />
         </button>
       </div>
@@ -75,7 +75,7 @@ export function FragrancePicker({ initial = null, autoFocus = false }: { initial
 
   if (manual) {
     return (
-      <fieldset className="space-y-3 rounded-xl border border-border bg-surface p-4">
+      <fieldset className="space-y-3 border-y border-border py-4">
         <legend className="px-1 text-sm font-medium">Saisie manuelle</legend>
         <input type="hidden" name="pick_kind" value="manual" />
         <Input name="manual_name" placeholder="Nom du parfum" required autoFocus defaultValue={query} />
@@ -85,7 +85,7 @@ export function FragrancePicker({ initial = null, autoFocus = false }: { initial
           <Input name="manual_year" placeholder="Année" inputMode="numeric" />
         </div>
         <p className="text-xs text-muted">Visible par toi seul. Aucune pyramide n&apos;est ajoutée.</p>
-        <button type="button" onClick={() => setManual(false)} className="text-sm text-accent underline-offset-4 hover:underline">
+        <button type="button" onClick={() => setManual(false)} className="text-sm text-foreground underline decoration-border underline-offset-4 hover:decoration-foreground">
           Revenir à la recherche
         </button>
       </fieldset>
@@ -102,17 +102,17 @@ export function FragrancePicker({ initial = null, autoFocus = false }: { initial
           autoFocus={autoFocus}
           placeholder="Nom du parfum ou marque…"
           aria-label="Rechercher le parfum"
-          className="h-12 rounded-full pl-12"
+          className="h-12 pl-12"
         />
         {status === "loading" ? <Loader2 className="absolute right-4 top-1/2 size-4 -translate-y-1/2 animate-spin text-muted" aria-label="Recherche…" /> : null}
       </div>
       {status === "error" ? <p className="mt-3 text-sm text-danger">Recherche indisponible. Réessaie ou saisis le parfum à la main.</p> : null}
       {errors.length ? <p className="mt-3 text-xs text-muted">{errors.join(" · ")}</p> : null}
       {hits.length > 0 && query.trim().length >= 2 ? (
-        <ul className="mt-3 max-h-80 divide-y divide-border overflow-y-auto rounded-xl border border-border bg-surface" role="listbox" aria-label="Résultats">
+        <ul className="mt-3 max-h-80 divide-y divide-border overflow-y-auto border border-border bg-background" role="listbox" aria-label="Résultats">
           {hits.map((h) => (
             <li key={h.key} role="option" aria-selected={false}>
-              <button type="button" onClick={() => setPicked(h)} className="flex w-full items-center justify-between gap-3 px-4 py-3 text-left hover:bg-surface-muted/60">
+              <button type="button" onClick={() => setPicked(h)} className="flex w-full items-center justify-between gap-3 px-4 py-3 text-left hover:opacity-70">
                 <span className="min-w-0">
                   <span className="block text-[11px] uppercase tracking-[0.14em] text-muted">{h.brand}</span>
                   <span className="block truncate font-medium">{h.label}</span>
@@ -127,7 +127,7 @@ export function FragrancePicker({ initial = null, autoFocus = false }: { initial
       <button
         type="button"
         onClick={() => setManual(true)}
-        className={cn("mt-3 inline-flex items-center gap-1.5 text-sm text-accent underline-offset-4 hover:underline")}
+        className={cn("mt-3 inline-flex items-center gap-1.5 text-sm text-foreground underline decoration-border underline-offset-4 hover:decoration-foreground")}
       >
         <PenLine className="size-4" aria-hidden /> Parfum introuvable ? Le saisir à la main
       </button>

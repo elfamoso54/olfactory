@@ -14,11 +14,11 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
 
   return (
     <>
-      <PageHeader eyebrow="Discover" title="Recherche" />
+      <PageHeader title="Recherche" />
       <SearchBar defaultValue={q} autoFocus={!q} />
 
       {error ? (
-        <p role="alert" className="mt-6 rounded-xl border border-border bg-surface px-4 py-3 text-sm text-danger">
+        <p role="alert" className="mt-6 border-l-2 border-danger py-1 pl-3 text-sm text-danger">
           {error}
         </p>
       ) : null}

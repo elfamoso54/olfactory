@@ -1,5 +1,4 @@
 import { PageHeader } from "@/components/ui/page-header";
-import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { ThemeToggle } from "@/components/layout/theme-toggle";
 import { createClient } from "@/lib/supabase/server";
@@ -20,38 +19,38 @@ export default function ProfilePage() {
 
   return (
     <>
-      <PageHeader eyebrow="My Profile" title="Profil" />
+      <PageHeader title="Profil" />
       <Suspense fallback={<p className="-mt-6 mb-8 h-5" />}>
         <Email />
       </Suspense>
 
-      <Card className="mb-6 p-5">
-        <h2 className="mb-1 font-serif text-xl font-semibold">Profil olfactif</h2>
-        <p className="text-sm text-muted">
-          Statistiques, Fragrance DNA et récapitulatif annuel apparaîtront ici dès que tu auras noté des découvertes (étape 4).
+      <section className="mb-12">
+        <h2 className="mb-3 section-title">Profil olfactif</h2>
+        <p className="border-t border-foreground pt-4 text-[15px] leading-relaxed text-muted">
+          Tes statistiques, ton ADN olfactif et ton récap annuel apparaîtront ici après tes premiers essais notés.
         </p>
-      </Card>
+      </section>
 
-      <Card className="mb-6 divide-y divide-border">
-        <Link href="/wishlist" className="flex items-center justify-between p-5 text-sm hover:bg-surface-muted/50">
-          Wishlist <span aria-hidden className="text-muted">→</span>
+      <nav aria-label="Raccourcis" className="mb-12 divide-y divide-border border-y border-border">
+        <Link href="/wishlist" className="flex h-14 items-center justify-between text-[15px] hover:opacity-70">
+          Envies <span aria-hidden className="text-muted">→</span>
         </Link>
-        <div className="p-2">
+        <div className="flex h-14 items-center [&>button]:px-0 [&>button]:text-[15px] [&>button]:text-foreground">
           <ThemeToggle />
         </div>
-      </Card>
+      </nav>
 
-      <Card className="mb-6 p-5">
-        <h2 className="mb-3 font-serif text-xl font-semibold">Sources de données</h2>
-        <ul className="space-y-2 text-sm">
+      <section className="mb-12">
+        <h2 className="mb-3 section-title">Sources de données</h2>
+        <ul className="divide-y divide-border border-y border-border text-[15px]">
           {providers.map((p) => (
-            <li key={p.id} className="flex justify-between">
+            <li key={p.id} className="flex h-12 items-center justify-between">
               <span>{p.label}</span>
               <span className={p.configured ? "text-foreground" : "text-muted"}>{p.configured ? "Active" : "Clé non configurée"}</span>
             </li>
           ))}
         </ul>
-      </Card>
+      </section>
 
       <form action="/auth/signout" method="post">
         <Button type="submit" variant="secondary">Se déconnecter</Button>

@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { Gem, Heart, NotebookPen } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { createClient } from "@/lib/supabase/server";
 import { toggleWishFromFragrance } from "@/features/wishlist/actions";
@@ -19,33 +18,29 @@ export async function FragranceActions({ id, slug }: { id: string; slug: string 
 
   return (
     <div className="mt-6">
-      <div className="flex flex-wrap gap-2">
-        <Button asChild size="sm">
-          <Link href={`/journal/new?fragrance=${id}`}>
-            <NotebookPen /> Noter un essai
-          </Link>
+      <div className="grid grid-cols-2 gap-2.5">
+        <Button asChild size="lg" className="col-span-2">
+          <Link href={`/journal/new?fragrance=${id}`}>Noter un essai</Link>
         </Button>
-        <Button asChild size="sm" variant="secondary">
-          <Link href={`/collection/new?fragrance=${id}`}>
-            <Gem /> Ajouter à ma collection
-          </Link>
+        <Button asChild variant="secondary">
+          <Link href={`/collection/new?fragrance=${id}`}>Dans ma collection</Link>
         </Button>
-        <form action={toggleWishFromFragrance.bind(null, id, slug)}>
-          <Button type="submit" size="sm" variant="secondary" aria-pressed={wished}>
-            <Heart className={cn(wished && "fill-accent text-accent")} /> {wished ? "Dans ma wishlist" : "Wishlist"}
+        <form action={toggleWishFromFragrance.bind(null, id, slug)} className="contents">
+          <Button type="submit" variant={wished ? "primary" : "secondary"} aria-pressed={wished} className={cn(wished && "italic")}>
+            {wished ? "En envie ✓" : "En envie"}
           </Button>
         </form>
       </div>
       {owned?.length || last ? (
         <p className="mt-3 text-sm text-muted">
           {owned?.length ? (
-            <Link href={`/collection/${owned[0].id}`} className="text-accent underline-offset-4 hover:underline">
+            <Link href={`/collection/${owned[0].id}`} className="text-foreground underline decoration-border underline-offset-4 hover:decoration-foreground">
               Dans ta collection{owned[0].size_ml ? ` (${Number(owned[0].size_ml)} ml)` : ""}
             </Link>
           ) : null}
           {owned?.length && last ? " · " : null}
           {last ? (
-            <Link href={`/journal/${last.id}`} className="text-accent underline-offset-4 hover:underline">
+            <Link href={`/journal/${last.id}`} className="text-foreground underline decoration-border underline-offset-4 hover:decoration-foreground">
               {entries!.length > 1 ? `${entries!.length} essais` : "Testé"}
               {last.overall_rating !== null ? `, dernière note ${Number(last.overall_rating).toLocaleString("fr-FR")}/10` : ""}
             </Link>

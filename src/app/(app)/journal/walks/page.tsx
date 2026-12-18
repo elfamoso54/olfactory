@@ -17,8 +17,8 @@ export default function WalksPage() {
         <ArrowLeft className="size-4" aria-hidden /> Journal
       </Link>
       <PageHeader
-        eyebrow="Olfactive Walk"
-        title="Balades olfactives"
+        eyebrow="Journal"
+        title="Balades"
         action={
           <Button asChild size="sm">
             <Link href="/journal/walks/new">
@@ -54,14 +54,14 @@ async function Walks() {
     <ul className="divide-y divide-border border-y border-border">
       {walks.map((w) => (
         <li key={w.id}>
-          <Link href={`/journal/walks/${w.id}`} className="flex items-center justify-between gap-4 py-4 hover:bg-surface-muted/50">
+          <Link href={`/journal/walks/${w.id}`} className="flex items-center justify-between gap-4 py-4 hover:opacity-70">
             <span className="min-w-0">
-              <span className="block truncate font-serif text-xl font-semibold">{w.name}</span>
+              <span className="block truncate font-serif text-xl font-normal">{w.name}</span>
               <span className="block text-xs text-muted">
                 {[frDate(w.walked_on), w.city, `${w.entry_count} parfum${w.entry_count > 1 ? "s" : ""}`].filter(Boolean).join(" · ")}
               </span>
             </span>
-            {w.ended_at ? null : <span className="shrink-0 rounded-full bg-accent px-2.5 py-1 text-xs text-accent-foreground">En cours</span>}
+            {w.ended_at ? null : <span className="shrink-0 bg-accent px-2.5 py-1 text-xs text-accent-foreground">En cours</span>}
           </Link>
         </li>
       ))}

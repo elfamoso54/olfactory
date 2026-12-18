@@ -8,7 +8,7 @@ export const metadata = { title: "Nouvelle balade" };
 export default function NewWalkPage() {
   return (
     <div className="mx-auto max-w-lg">
-      <PageHeader eyebrow="Olfactive Walk" title="Nouvelle balade" />
+      <PageHeader eyebrow="Balade" title="Nouvelle balade" />
       <Suspense>
         <Form />
       </Suspense>

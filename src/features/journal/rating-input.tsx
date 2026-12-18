@@ -23,18 +23,18 @@ export function RatingInput({
   const shown = value === null ? "—" : value.toLocaleString("fr-FR", { maximumFractionDigits: 1 });
 
   return (
-    <div className={cn(size === "lg" ? "rounded-[var(--radius-card)] border border-border bg-surface p-5" : "")}>
+    <div className={cn(size === "lg" ? "border-y border-foreground py-5" : "")}>
       <div className="mb-2 flex items-baseline justify-between gap-3">
         <span id={`${name}-label`} className={size === "lg" ? "text-sm font-medium" : "text-sm"}>
           {label}
         </span>
         <span className="flex items-baseline gap-2">
-          <output htmlFor={name} className={cn("tabular font-serif font-semibold", size === "lg" ? "text-5xl" : "text-xl", value === null && "text-decorative")}>
+          <output htmlFor={name} className={cn("tabular font-serif", size === "lg" ? "text-5xl" : "text-xl", value === null && "text-decorative")}>
             {shown}
             {value !== null && size === "lg" ? <span className="text-lg text-muted"> /10</span> : null}
           </output>
           {value !== null ? (
-            <button type="button" onClick={() => setValue(null)} className="rounded-full p-1 text-muted hover:text-foreground" aria-label={`Effacer : ${label}`}>
+            <button type="button" onClick={() => setValue(null)} className="p-1 text-muted hover:text-foreground" aria-label={`Effacer : ${label}`}>
               <X className="size-3.5" />
             </button>
           ) : null}
@@ -52,7 +52,7 @@ export function RatingInput({
         aria-valuetext={value === null ? "non noté" : `${shown} sur 10`}
         onChange={(e) => setValue(Number(e.target.value))}
         onPointerDown={() => value === null && setValue(5)}
-        className={cn("w-full accent-[var(--accent)]", value === null && "opacity-40", size === "lg" ? "h-8" : "h-6")}
+        className={cn("w-full accent-[var(--foreground)]", value === null && "opacity-40", size === "lg" ? "h-8" : "h-6")}
       />
     </div>
   );

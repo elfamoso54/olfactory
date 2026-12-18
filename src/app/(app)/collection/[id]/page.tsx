@@ -36,9 +36,9 @@ async function Item({ params }: { params: Promise<{ id: string }> }) {
         <BottleImage src={f.imageUrl} alt={f.name} sizes="128px" />
         <div>
           <p className="text-xs font-medium uppercase tracking-[0.18em] text-muted">{f.brand}</p>
-          <h1 className="font-serif text-3xl font-semibold leading-tight sm:text-4xl">{f.name}</h1>
+          <h1 className="font-serif text-3xl font-normal leading-tight sm:text-3xl">{f.name}</h1>
           {f.slug ? (
-            <Link href={`/fragrance/${f.slug}`} className="mt-1 inline-block text-sm text-accent underline-offset-4 hover:underline">
+            <Link href={`/fragrance/${f.slug}`} className="mt-1 inline-block text-sm text-foreground underline decoration-border underline-offset-4 hover:decoration-foreground">
               Voir la fiche du parfum
             </Link>
           ) : (

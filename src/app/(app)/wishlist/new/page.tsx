@@ -9,7 +9,7 @@ export const metadata = { title: "Nouvelle envie" };
 export default function NewWishPage({ searchParams }: { searchParams: Promise<{ fragrance?: string }> }) {
   return (
     <div className="max-w-2xl">
-      <PageHeader eyebrow="Wishlist" title="Nouvelle envie" />
+      <PageHeader eyebrow="Envies" title="Nouvelle envie" />
       <Suspense>
         <Form searchParams={searchParams} />
       </Suspense>

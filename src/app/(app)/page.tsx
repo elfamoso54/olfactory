@@ -10,12 +10,13 @@ import { getRecentlyViewed } from "@/features/discover/queries";
 export default function DiscoverPage() {
   return (
     <>
-      <PageHeader eyebrow="Discover" title="Explorer les parfums" />
+      <p className="mb-10 text-[11px] font-semibold tracking-[0.32em] md:hidden">OLFACTORY</p>
+      <PageHeader title="Découvrir" />
       <SearchBar />
 
-      <section className="mt-12" aria-labelledby="recent-title">
-        <h2 id="recent-title" className="mb-5 font-serif text-2xl font-semibold">
-          Récemment consultés
+      <section className="mt-14" aria-labelledby="recent-title">
+        <h2 id="recent-title" className="mb-5 section-title">
+          Vus récemment
         </h2>
         <Suspense fallback={<GridSkeleton />}>
           <RecentGrid />

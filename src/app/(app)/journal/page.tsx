@@ -20,19 +20,18 @@ export default function JournalPage({ searchParams }: { searchParams: Promise<Pa
   return (
     <>
       <PageHeader
-        eyebrow="Scent Journal"
-        title="Mes découvertes"
+        title="Journal"
         action={
           <Button asChild size="sm">
             <Link href="/journal/new">
-              <Plus /> Nouvelle
+              <Plus /> Noter
             </Link>
           </Button>
         }
       />
-      <Link href="/journal/walks" className="mb-8 flex items-center justify-between rounded-[var(--radius-card)] border border-border bg-surface p-4 text-sm hover:bg-surface-muted/50">
+      <Link href="/journal/walks" className="mb-8 flex h-14 items-center justify-between border-y border-border text-[15px] hover:opacity-70">
         <span className="flex items-center gap-3">
-          <Footprints className="size-5 text-accent" strokeWidth={1.5} aria-hidden />
+          <Footprints className="size-[18px]" strokeWidth={1.25} aria-hidden />
           Balades olfactives
         </span>
         <span aria-hidden className="text-muted">→</span>
@@ -55,7 +54,7 @@ async function Entries({ searchParams }: { searchParams: Promise<Params> }) {
         description="Chaque parfum testé, même non acheté, a sa place ici. Une note suffit pour commencer."
         action={
           <Button asChild>
-            <Link href="/journal/new">Nouvelle découverte</Link>
+            <Link href="/journal/new">Noter un essai</Link>
           </Button>
         }
       />
@@ -93,12 +92,12 @@ async function Entries({ searchParams }: { searchParams: Promise<Params> }) {
 
 function FilterPanel({ filters: f, count, brands, families, occasions }: { filters: JournalFilters; count: number; brands: string[]; families: string[]; occasions: string[] }) {
   return (
-    <details className="rounded-[var(--radius-card)] border border-border bg-surface" open={count > 0}>
+    <details className="border-y border-border" open={count > 0}>
       <summary className="flex cursor-pointer list-none items-center justify-between p-4 text-sm">
         <span className="flex items-center gap-2">
           <SlidersHorizontal className="size-4" aria-hidden /> Filtres
         </span>
-        {count ? <span className="rounded-full bg-accent px-2 py-0.5 text-xs text-accent-foreground">{count}</span> : null}
+        {count ? <span className="bg-accent px-2 py-0.5 text-xs text-accent-foreground">{count}</span> : null}
       </summary>
       <form action="/journal" className="grid grid-cols-2 gap-3 px-4 pb-4 sm:grid-cols-3">
         <Select name="min" defaultValue={f.minRating?.toString() ?? ""} aria-label="Note minimale">
