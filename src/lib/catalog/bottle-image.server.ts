@@ -80,7 +80,7 @@ export async function ensureBottleImage(f: { id: string; brand: string; name: st
   if (!admin) return null;
   // La clé dépend des sources actives : ajouter une clé d'API relance la recherche aussitôt
   const sources = `${(process.env.SERPAPI_KEY ?? process.env.SERAPI_KEY) || process.env.BRAVE_SEARCH_API_KEY ? "w" : ""}${process.env.FRAGELLA_API_KEY ? "f" : ""}`;
-  const cacheKey = `image6:${f.id}:${sources}`;
+  const cacheKey = `image7:${f.id}:${sources}`;
   const { data: tried } = await admin.from("search_cache").select("fetched_at").eq("provider", "img").eq("query_norm", cacheKey).maybeSingle();
   if (tried && Date.now() - new Date(tried.fetched_at).getTime() < RETRY_AFTER_MS) return null;
 

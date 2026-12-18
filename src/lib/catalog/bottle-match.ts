@@ -79,6 +79,7 @@ const TRUSTED = [
   "bergdorfgoodman", "luckyscent", "twisted-lily", "aedes", "fragrancenet", "perfumesclub", "parfumdreams", "mytheresa",
   "lookfantastic", "feelunique", "beautysuccess", "origines-parfums", "incenza", "fragrancebuy", "essenza-nobile", "ausliebezumduft",
 ];
+const GENERIC_FILE = new Set(["live", "front", "main", "product", "packshot", "bottle", "flacon", "image", "photo", "default", "large", "zoom", "original", "white", "box", "with", "parfum", "perfume", "fragrance", "eau", "edp", "edt"]);
 const isTrusted = (source: string) => {
   const s = source.toLowerCase().replace(/\s/g, "");
   return TRUSTED.some((t) => s.includes(t));
@@ -125,20 +126,24 @@ export function rankWebImages(results: WebImage[], target: { brand: string; name
     const trusted = isTrusted(host) || (!!label && isTrusted(label));
     // Sources admises : site de la marque ou revendeur reconnu (pas de revendeurs de décants ni de « dupes »)
     if (!official && !trusted) return;
-    // Le nom doit figurer dans l'adresse de l'image ; chez un revendeur reconnu, le titre de sa fiche produit suffit
+    // Le nom doit figurer dans l'adresse de l'image ou dans le titre de la fiche produit (sources fiables seulement)
     const nameInUrl = nameWords.every((w) => inUrl.has(w));
     const nameInTitle = nameWords.every((w) => titleWords.includes(w));
-    if (!nameInUrl && !(trusted && nameInTitle)) return;
+    // Titre seul : le nom de fichier ne doit pas désigner autre chose (ex. « oud-maracuja.png » sur la page d'Hibiscus)
+    const file = normalize((path.split("/").pop() ?? "").replace(/\.[a-z0-9]+$/i, "").replace(/[-_.+]/g, " ")).split(" ");
+    const neutralFile = file.every((w) => w.length < 4 || /\d/.test(w) || GENERIC_FILE.has(w) || brandWords.includes(w));
+    if (!nameInUrl && !(nameInTitle && neutralFile)) return;
     const have = new Set([...urlWords, ...titleWords]);
     if (!brandWords.every((w) => have.has(w)) && !official) return;
-    // Mauvaise concentration (ex. l'Extrait quand on cherche l'Eau de parfum)
+    // Autre concentration (ex. l'Extrait quand on cherche l'Eau de parfum) : même flacon le plus souvent, mais en dernier recours
     const wantExtrait = /extrait|extract/i.test(`${target.name} ${target.concentration ?? ""}`);
-    if (!wantExtrait && /extrait|extract/i.test(`${r.title} ${path}`)) return;
+    const otherConcentration = !wantExtrait && /extrait|extract/i.test(`${r.title} ${path}`);
     if (flanker(titleWords) || flanker(urlWords)) return;
     if (/coffret|gift|\bset\b|candle|bougie|lotion|shower|deodorant|echantillon|sample|miniature|decant|dupe|inspired|alternative|ml sprays/i.test(`${r.title} ${path}`)) return;
     let score = 1;
     if (official) score += 2; // site officiel
     if (nameInUrl) score += 1;
+    if (otherConcentration) score -= 2;
     if (r.width && r.height && r.height >= r.width) score += 0.5; // cadrage portrait de flacon
     if (/box|ambi|lifestyle|model|mood|campaign|pyramide/i.test(path)) score -= 1.5; // boîte, mise en scène
     ranked.push({ url: r.url, score, i });

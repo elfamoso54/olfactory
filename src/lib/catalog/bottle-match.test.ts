@@ -54,6 +54,17 @@ describe("pickWebImage", () => {
   it("refuse une image dont l'adresse ne nomme pas le parfum (autre flacon de la page)", () => {
     expect(pickWebImage([{ url: "https://www.maisoncrivelli.com/img/oud-maracuja.png", title: "Hibiscus Mahajád", source: "maisoncrivelli.com" }], t)).toBeNull();
   });
+  it("accepte la photo de la marque titrée au nom du parfum, Extrait en dernier recours", () => {
+    expect(
+      pickWebImage(
+        [
+          { url: "https://cdn.flaconi.net/p/3770014898890_c_live.jpg", title: "Maison Crivelli Hibiscus Mahajád Extrait de Parfum", source: "flaconi https://www.flaconi.fr/x.html" },
+          { url: "https://maisoncrivelli.com/cdn/shop/files/HM-100ml-BOX-1046x1197.png", title: "Hibiscus Mahajád - 100 ml", source: "Maison Crivelli https://maisoncrivelli.com/fr-fr/products/hibiscus-mahajad" },
+        ],
+        t,
+      ),
+    ).toContain("HM-100ml");
+  });
   it("refuse les sites inconnus (décants, « dupes »)", () => {
     expect(pickWebImage([{ url: "https://amaru.example/hibiscus-mahajad.jpg", title: "Hibiscus Mahajád Maison Crivelli 50ml", source: "AmaruParis" }], t)).toBeNull();
   });
