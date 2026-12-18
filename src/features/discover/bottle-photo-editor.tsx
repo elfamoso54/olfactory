@@ -53,7 +53,7 @@ export function BottlePhotoEditor({ fromUrl, fromFile, hasImage }: { fromUrl: Ac
 
   const error = urlState.error ?? fileState.error;
   return (
-    <div className="mt-4 rounded-[2px] border border-border bg-surface p-4">
+    <div className="mt-4 rounded-[22px] border border-border bg-surface p-4">
       <p className="text-[13px] leading-relaxed text-muted">
         Sur le site de la marque, fais un clic droit sur la photo du flacon puis <em>Copier l&apos;adresse de l&apos;image</em>. Le fond blanc est recadré et fondu dans l&apos;app.
       </p>
@@ -67,10 +67,10 @@ export function BottlePhotoEditor({ fromUrl, fromFile, hasImage }: { fromUrl: Ac
             inputMode="url"
             placeholder="https://…/flacon.jpg"
             required
-            className="h-11 w-full rounded-[2px] border border-border bg-background pl-9 pr-3 text-base placeholder:text-decorative focus-visible:border-accent focus-visible:outline-none sm:text-sm"
+            className="h-11 w-full rounded-[22px] border border-border bg-background pl-9 pr-3 text-base placeholder:text-decorative focus-visible:border-accent focus-visible:outline-none sm:text-sm"
           />
         </label>
-        <button type="submit" disabled={urlPending} className="inline-flex h-11 items-center rounded-[2px] bg-accent px-4 text-[11.5px] font-semibold uppercase tracking-[0.14em] text-accent-foreground disabled:opacity-60">
+        <button type="submit" disabled={urlPending} className="inline-flex h-11 items-center rounded-[22px] bg-accent px-4 text-[13px] font-semibold text-accent-foreground disabled:opacity-60">
           {urlPending ? <Loader2 className="size-4 animate-spin" /> : "Ajouter"}
         </button>
       </form>

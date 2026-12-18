@@ -32,7 +32,7 @@ export default function JournalPage({ searchParams }: { searchParams: Promise<Pa
           </Button>
         }
       />
-      <Link href="/journal/walks" className="group mb-10 flex items-center justify-between gap-4 rounded-[2px] bg-[#382a24] px-6 py-6 text-[#f5f1e9] transition-transform hover:-translate-y-0.5">
+      <Link href="/journal/walks" className="group mb-10 flex items-center justify-between gap-4 rounded-[22px] bg-[linear-gradient(150deg,#2c2c2e_0%,#1d1d1f_55%,#3a2f28_100%)] px-6 py-6 text-[#f5f5f7] transition-transform hover:-translate-y-0.5">
         <span className="flex items-center gap-4">
           <Footprints className="size-6 opacity-80" strokeWidth={1.1} aria-hidden />
           <span>
@@ -99,7 +99,7 @@ async function Entries({ searchParams }: { searchParams: Promise<Params> }) {
 
 function FilterPanel({ filters: f, count, brands, families, occasions }: { filters: JournalFilters; count: number; brands: string[]; families: string[]; occasions: string[] }) {
   return (
-    <details className="group rounded-[2px] border border-border bg-surface" open={count > 0}>
+    <details className="group rounded-[22px] border border-border bg-surface" open={count > 0}>
       <summary className="flex h-14 cursor-pointer list-none items-center justify-between px-5 text-sm">
         <span className="flex items-center gap-2">
           <SlidersHorizontal className="size-4" aria-hidden /> Filtres

@@ -34,14 +34,13 @@ export function BottleImage({
   return (
     <div
       className={cn(
-        "relative isolate flex aspect-[4/5] items-center justify-center overflow-hidden rounded-[2px] bg-surface-muted",
-        // En mode sombre, la photo garde un fond papier clair : les packshots sur fond blanc s'y fondent sans cadre
-        show && "dark:bg-[#ebe4d8]",
+        "relative isolate flex aspect-[4/5] items-center justify-center overflow-hidden rounded-[22px]",
+        // Photo : fond studio clair (même en mode sombre, pour que les packshots sur fond blanc s'y fondent)
+        show ? "bg-grad-photo" : "bg-grad-soft",
         className,
       )}
     >
       {/* lumière douce, façon studio */}
-      <span aria-hidden className={`pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(120%_80%_at_50%_10%,rgb(255_255_255/0.75),transparent_60%)] ${show ? "" : "dark:bg-[radial-gradient(120%_80%_at_50%_10%,rgb(255_255_255/0.05),transparent_60%)]"}`} />
       {show ? (
         <Image
           src={src}
@@ -53,9 +52,9 @@ export function BottleImage({
           onLoad={() => setLoaded(true)}
           onError={() => setFailed(true)}
           className={cn(
-            "object-contain p-[9%] mix-blend-multiply transition-[opacity,transform] duration-700 ease-[var(--ease-out-soft)]",
+            "object-contain p-[10%] mix-blend-multiply transition-[opacity,transform] duration-700 ease-[var(--ease-out-soft)]",
             loaded ? "opacity-100" : "opacity-0",
-            "group-hover:scale-[1.04]",
+            "group-hover:scale-[1.05]",
           )}
         />
       ) : (
@@ -77,16 +76,15 @@ function Label({ name, brand, variant, alt }: { name?: string; brand?: string; v
     .toUpperCase();
   if (variant === "mono") {
     return (
-      <span role="img" aria-label={`${alt}, photo non disponible`} className="font-serif text-[1.35rem] italic text-decorative">
+      <span role="img" aria-label={`${alt}, photo non disponible`} className="font-serif text-[1.35rem] text-gradient">
         {initials}
       </span>
     );
   }
   return (
-    <span role="img" aria-label={`${alt}, photo non disponible`} className="flex h-[78%] w-[66%] flex-col items-center justify-center border border-border-strong px-3 text-center">
-      <span className="eyebrow line-clamp-2 text-[9px] text-muted">{brand}</span>
-      <span className="my-3 h-px w-6 bg-border-strong" />
-      <span className="line-clamp-3 font-serif text-[clamp(1rem,2.4vw,1.5rem)] italic leading-tight text-foreground/80">{name}</span>
+    <span role="img" aria-label={`${alt}, photo non disponible`} className="flex w-[80%] flex-col items-center justify-center text-center">
+      <span className="line-clamp-2 text-[11px] font-medium text-muted">{brand}</span>
+      <span className="text-gradient mt-1.5 line-clamp-3 font-serif text-[clamp(1.05rem,2.6vw,1.6rem)] leading-[1.1]">{name}</span>
     </span>
   );
 }

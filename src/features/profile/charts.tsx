@@ -46,7 +46,7 @@ export function DnaRosette({ accords, notes }: { accords: Weighted[]; notes: Wei
           );
         })}
         <circle cx={c} cy={c} r={inner - 6} fill="var(--surface)" stroke="var(--border-strong)" />
-        <text x={c} y={c} textAnchor="middle" dominantBaseline="middle" className="fill-[var(--accent)] font-serif text-[13px] italic">
+        <text x={c} y={c} textAnchor="middle" dominantBaseline="middle" className="fill-[var(--accent)] font-serif text-[13px]">
           ADN
         </text>
       </svg>

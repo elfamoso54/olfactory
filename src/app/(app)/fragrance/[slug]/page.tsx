@@ -60,7 +60,7 @@ export default async function FragrancePage({ params }: { params: Promise<{ slug
             brand={f.brand}
             priority
             sizes="(min-width: 768px) 50vw, 100vw"
-            className="-mx-5 aspect-[4/5] w-[calc(100%+2.5rem)] rounded-none md:mx-0 md:w-full md:rounded-[2px]"
+            className="-mx-5 aspect-[4/5] w-[calc(100%+2.5rem)] rounded-none md:mx-0 md:w-full md:rounded-[28px]"
           />
           {origin === "obf" ? (
             <figcaption className="mt-2 text-[11px] text-muted">
@@ -82,8 +82,8 @@ export default async function FragrancePage({ params }: { params: Promise<{ slug
             {f.brand}
           </Link>
           <h1 className="mt-3 font-serif text-[2.6rem] leading-[1.02] tracking-[-0.02em] md:text-[3.6rem]">{f.name}</h1>
-          {meta ? <p className="mt-4 text-[13px] uppercase tracking-[0.14em] text-muted">{meta}</p> : null}
-          {f.description ? <p className="mt-6 font-serif text-xl italic leading-relaxed text-foreground/85">« {f.description} »</p> : null}
+          {meta ? <p className="mt-4 text-[13px] text-muted">{meta}</p> : null}
+          {f.description ? <p className="mt-6 font-serif text-xl leading-relaxed text-foreground/85">« {f.description} »</p> : null}
 
           <FragranceActions id={f.id} slug={f.slug} />
 
@@ -99,7 +99,7 @@ export default async function FragrancePage({ params }: { params: Promise<{ slug
 
           <Section title="Tes avis">
             {myEntries?.length ? (
-              <ul className="divide-y divide-border rounded-[2px] bg-surface-muted px-4">
+              <ul className="divide-y divide-border rounded-[22px] bg-surface-muted px-4">
                 {myEntries.map((e) => (
                   <li key={e.id}>
                     <Link href={`/journal/${e.id}`} className="flex items-start gap-4 py-4 hover:opacity-80">
@@ -193,7 +193,7 @@ function Dots({ value }: { value: number }) {
 function Community({ info }: { info: CommunityInfo }) {
   return (
     <Section title="Repères de la communauté">
-      <div className="grid gap-5 rounded-[2px] bg-surface-muted p-5 sm:grid-cols-2">
+      <div className="grid gap-5 rounded-[22px] bg-surface-muted p-5 sm:grid-cols-2">
         {info.longevity ? (
           <div>
             <p className="mb-2 text-xs text-muted">Tenue</p>

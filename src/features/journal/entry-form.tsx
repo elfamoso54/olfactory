@@ -17,7 +17,7 @@ export function EntryForm({ entry, action, knownTags }: { entry: JournalEntry; a
     <form action={formAction} className="space-y-8">
       <RatingInput name="overall_rating" label="Note globale" size="lg" defaultValue={entry.overall_rating} />
 
-      <details className="group rounded-[2px] border border-border bg-surface" open={filled > 0}>
+      <details className="group rounded-[22px] border border-border bg-surface" open={filled > 0}>
         <summary className="flex cursor-pointer list-none items-center justify-between p-5">
           <span className="font-serif text-xl">Critères détaillés</span>
           <span className="text-xs text-muted">{filled ? `${filled} / 9 renseignés` : "facultatifs"} <span className="ml-1 inline-block transition-transform group-open:rotate-180">⌄</span></span>
@@ -79,7 +79,7 @@ export function EntryForm({ entry, action, knownTags }: { entry: JournalEntry; a
       </Field>
 
       <label className="flex items-center gap-3 text-sm">
-        <input type="checkbox" name="to_revisit" defaultChecked={entry.to_revisit} className="size-5 rounded-[2px] accent-[var(--accent)]" />
+        <input type="checkbox" name="to_revisit" defaultChecked={entry.to_revisit} className="size-5 rounded-md accent-[var(--foreground)]" />
         À retrouver / retester plus tard
       </label>
 

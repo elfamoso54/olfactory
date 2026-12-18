@@ -31,7 +31,7 @@ export default function ProfilePage() {
 
       <nav
         aria-label="Raccourcis"
-        className="mb-12 divide-y divide-border rounded-[2px] bg-surface px-5"
+        className="mb-12 divide-y divide-border rounded-[22px] bg-surface px-5"
       >
         <Link
           href="/wishlist"
@@ -58,7 +58,7 @@ export default function ProfilePage() {
 
       <section className="mb-12">
         <h2 className="mb-3 section-title">Sources de données</h2>
-        <ul className="divide-y divide-border rounded-[2px] bg-surface px-5 text-[15px]">
+        <ul className="divide-y divide-border rounded-[22px] bg-surface px-5 text-[15px]">
           {providers.map((p) => (
             <li key={p.id} className="flex h-12 items-center justify-between">
               <span>{p.label}</span>
@@ -140,7 +140,7 @@ async function ProfileData() {
         </StatRow>
       </section>
 
-      <section className="mb-16 overflow-hidden rounded-[2px] bg-surface-muted p-6 md:p-10">
+      <section className="mb-16 overflow-hidden rounded-[22px] bg-surface-muted p-6 md:p-10">
         <p className="eyebrow text-accent">Fragrance DNA</p>
         <h2 className="mt-2 font-serif text-[2.2rem] leading-tight md:text-[2.8rem]">
           Ton profil olfactif
@@ -209,7 +209,7 @@ async function ProfileData() {
         </section>
       ) : null}
 
-      <section className="mb-16 rounded-[2px] bg-[#382a24] p-6 text-[#f5f1e9] md:p-10 [--muted:#b3a597] [--border:#4a3d33] [--border-strong:#4a3d33] [--foreground:#f5f1e9]">
+      <section className="mb-16 rounded-[22px] bg-[linear-gradient(150deg,#2c2c2e_0%,#1d1d1f_55%,#3a2f28_100%)] p-6 text-[#f5f5f7] md:p-10 [--muted:#a1a1a6] [--border:#3a3a3c] [--border-strong:#48484a] [--foreground:#f5f5f7] [--accent:#f5f5f7]">
         <p className="eyebrow opacity-70">Récap</p>
         <h2 className="mb-8 mt-2 font-serif text-[2.2rem] leading-tight">
           Ton année {year}
@@ -242,7 +242,7 @@ async function ProfileData() {
                           href={`/fragrance/${c.slug}`}
                           className="flex min-h-16 items-center gap-4 py-2.5 hover:opacity-80"
                         >
-                          <span className="font-serif text-2xl italic opacity-50">
+                          <span className="font-serif text-2xl opacity-50">
                             {i + 1}
                           </span>
                           <BottleImage
@@ -255,7 +255,7 @@ async function ProfileData() {
                             className="w-12 shrink-0 bg-[#f5f1e9]/10"
                           />
                           <span className="flex-1">
-                            <span className="block text-[11px] font-semibold uppercase tracking-[0.16em] text-muted">
+                            <span className="block text-[13px] font-semibold text-muted">
                               {c.brand}
                             </span>
                             <span className="font-serif text-[17px]">

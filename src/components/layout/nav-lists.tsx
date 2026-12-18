@@ -6,7 +6,7 @@ import { MOBILE_LEFT, MOBILE_RIGHT, NAV_ITEMS, isActive, type NavItem } from "./
 /** Rendu pur des menus (sans hook) : pré-rendu avec un chemin vide, puis côté client. */
 export function TopLinks({ pathname }: { pathname: string }) {
   return (
-    <ul className="flex items-center gap-5 lg:gap-6">
+    <ul className="flex items-center gap-1">
       {NAV_ITEMS.filter((i) => i.href !== "/profile").map((item) => {
         const active = isActive(pathname, item.href);
         return (
@@ -15,8 +15,8 @@ export function TopLinks({ pathname }: { pathname: string }) {
               href={item.href}
               aria-current={active ? "page" : undefined}
               className={cn(
-                "relative whitespace-nowrap py-2 text-[11px] font-semibold uppercase tracking-[0.12em] transition-colors after:absolute after:inset-x-0 after:-bottom-0.5 after:h-px after:origin-left after:bg-accent after:transition-transform after:duration-300",
-                active ? "text-foreground after:scale-x-100" : "text-muted after:scale-x-0 hover:text-foreground hover:after:scale-x-100",
+                "whitespace-nowrap rounded-full px-3 py-1.5 text-[13px] transition-colors",
+                active ? "bg-surface-strong/70 font-medium text-foreground" : "text-muted hover:text-foreground",
               )}
             >
               {item.label}
@@ -31,7 +31,7 @@ export function TopLinks({ pathname }: { pathname: string }) {
 export function BottomLinks({ pathname }: { pathname: string }) {
   const pick = (hrefs: string[]) => hrefs.map((h) => NAV_ITEMS.find((i) => i.href === h)!);
   return (
-    <ul className="mx-auto grid h-[68px] max-w-md grid-cols-5 items-center px-2">
+    <ul className="mx-auto grid h-[62px] max-w-md grid-cols-5 items-center px-2">
       {pick(MOBILE_LEFT).map((item) => (
         <MobileTab key={item.href} item={item} active={isActive(pathname, item.href)} />
       ))}
@@ -39,9 +39,9 @@ export function BottomLinks({ pathname }: { pathname: string }) {
         <Link
           href="/journal/new"
           aria-label="Noter un essai"
-          className="flex size-[52px] -translate-y-3 items-center justify-center rounded-full bg-accent text-accent-foreground shadow-[0_8px_20px_-6px_rgb(113_61_67/0.55)] transition-transform active:scale-95"
+          className="relative flex size-[50px] -translate-y-2 items-center justify-center rounded-full bg-foreground text-background shadow-[0_10px_24px_-8px_rgb(0_0_0/0.45)] transition-transform before:absolute before:-inset-[2px] before:-z-10 before:rounded-full before:bg-[image:var(--grad-ink)] before:opacity-80 active:scale-95"
         >
-          <Plus className="size-6" strokeWidth={1.5} />
+          <Plus className="size-6" strokeWidth={2} />
         </Link>
       </li>
       {pick(MOBILE_RIGHT).map((item) => (
@@ -58,10 +58,10 @@ function MobileTab({ item, active }: { item: NavItem; active: boolean }) {
       <Link
         href={item.href}
         aria-current={active ? "page" : undefined}
-        className={cn("flex h-14 flex-col items-center justify-center gap-1 transition-colors", active ? "text-accent" : "text-muted active:text-foreground")}
+        className={cn("flex h-14 flex-col items-center justify-center gap-1 transition-colors", active ? "text-foreground" : "text-decorative active:text-foreground")}
       >
-        <Icon className="size-[22px]" strokeWidth={active ? 1.75 : 1.25} aria-hidden />
-        <span className={cn("text-[10px] tracking-[0.04em]", active && "font-semibold")}>{item.label}</span>
+        <Icon className="size-[23px]" strokeWidth={active ? 2 : 1.5} aria-hidden />
+        <span className={cn("text-[10px] tracking-[0.01em]", active && "font-semibold")}>{item.label}</span>
       </Link>
     </li>
   );

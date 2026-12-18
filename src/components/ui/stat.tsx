@@ -5,7 +5,7 @@ export function Stat({ label, value, hint, className }: { label: string; value: 
   return (
     <div className={cn("min-w-0", className)}>
       <p className="tabular font-serif text-[2rem] leading-none md:text-[2.5rem]">{value}</p>
-      <p className="mt-2 text-[11px] font-semibold uppercase tracking-[0.16em] text-muted">{label}</p>
+      <p className="mt-2 text-[13px] text-muted">{label}</p>
       {hint ? <p className="mt-1 text-xs text-decorative">{hint}</p> : null}
     </div>
   );
@@ -14,7 +14,7 @@ export function Stat({ label, value, hint, className }: { label: string; value: 
 /** Rangée de chiffres clés sur fond ivoire, séparés par de fins filets verticaux. */
 export function StatRow({ children, className }: { children: React.ReactNode; className?: string }) {
   return (
-    <div className={cn("grid grid-cols-2 gap-y-6 rounded-[2px] bg-surface-muted px-5 py-6 md:flex md:divide-x md:divide-border-strong md:px-0", className)}>
+    <div className={cn("grid grid-cols-2 gap-y-6 rounded-[22px] bg-grad-soft px-6 py-7 md:flex md:divide-x md:divide-border md:px-0", className)}>
       {Array.isArray(children)
         ? children.filter(Boolean).map((c, i) => (
             <div key={i} className="md:flex-1 md:px-8">
@@ -44,9 +44,9 @@ export function Breakdown({ title, items, max = 5, unit = "" }: { title: string;
                 {unit}
               </span>
             </div>
-            <span className="block h-[3px] rounded-full bg-border">
+            <span className="block h-[6px] rounded-full bg-surface-strong">
               <span
-                className="block h-full origin-left rounded-full bg-accent transition-transform duration-700 ease-[var(--ease-out-soft)]"
+                className="block h-full origin-left rounded-full bg-foreground transition-transform duration-700 ease-[var(--ease-out-soft)]"
                 style={{ width: `${(i.count / top) * 100}%`, opacity: 1 - idx * 0.12 }}
               />
             </span>

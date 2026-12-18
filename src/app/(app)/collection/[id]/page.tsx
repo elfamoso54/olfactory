@@ -36,7 +36,7 @@ async function Item({ params }: { params: Promise<{ id: string }> }) {
       <div className="mb-8 grid grid-cols-[6rem_1fr] items-center gap-5 sm:grid-cols-[8rem_1fr]">
         <BottleImage src={f.imageUrl} alt={f.name} sizes="128px" />
         <div>
-          <p className="text-xs font-medium uppercase tracking-[0.18em] text-muted">{f.brand}</p>
+          <p className="text-[13px] font-medium text-muted">{f.brand}</p>
           <h1 className="font-serif text-3xl font-normal leading-tight sm:text-3xl">{f.name}</h1>
           {f.slug ? (
             <Link href={`/fragrance/${f.slug}`} className="mt-1 inline-block text-sm text-foreground underline decoration-border underline-offset-4 hover:decoration-foreground">
@@ -70,7 +70,7 @@ async function Matches({ itemId, brand, name }: { itemId: string; brand: string;
   const matches = await findCatalogMatches(brand, name);
   if (!matches.length) return null;
   return (
-    <section className="mb-10 rounded-[2px] bg-surface-muted p-5">
+    <section className="mb-10 rounded-[22px] bg-surface-muted p-5">
       <p className="eyebrow text-accent">Fiche trouvée</p>
       <p className="mt-2 text-sm text-muted">Relie ce flacon à sa fiche pour avoir la photo, les notes et les accords. Tes infos (format, prix…) sont gardées.</p>
       <ul className="mt-4 space-y-3">
@@ -81,7 +81,7 @@ async function Matches({ itemId, brand, name }: { itemId: string; brand: string;
                 <BottleImage src={m.imageUrl} alt={m.name} sizes="56px" label="none" />
               </div>
               <div className="min-w-0 flex-1">
-                <p className="text-[11px] uppercase tracking-[0.14em] text-muted">{m.brand}</p>
+                <p className="text-[13px] text-muted">{m.brand}</p>
                 <p className="font-serif text-lg leading-tight">{m.name}</p>
                 {(m.variant || m.year) && <p className="text-xs text-muted">{[m.variant, m.year].filter(Boolean).join(" · ")}</p>}
               </div>

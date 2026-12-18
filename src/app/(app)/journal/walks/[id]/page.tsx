@@ -40,7 +40,7 @@ async function Walk({ params }: { params: Promise<{ id: string }> }) {
   return (
     <>
       <header className="mb-8">
-        <p className="text-xs font-medium uppercase tracking-[0.18em] text-muted">
+        <p className="text-[13px] font-medium text-muted">
           {[frDate(walk.walked_on), walk.city].filter(Boolean).join(" · ")}
           {live ? <span className="ml-2 bg-accent px-2 py-0.5 normal-case tracking-normal text-accent-foreground">En cours</span> : null}
         </p>
@@ -140,7 +140,7 @@ function Recap({ entries }: { entries: Awaited<ReturnType<typeof listJournal>>; 
                 <Link href={`/journal/${e.id}`} className="flex items-center gap-4 border-b border-border py-3 hover:opacity-70">
                   <span className="font-serif text-3xl font-normal">{i + 1}</span>
                   <span className="min-w-0 flex-1">
-                    <span className="block text-[11px] uppercase tracking-[0.14em] text-muted">{e.brand}</span>
+                    <span className="block text-[13px] text-muted">{e.brand}</span>
                     <span className="block truncate font-serif text-lg font-normal">{e.name}</span>
                   </span>
                   <RatingBadge value={e.overall_rating} />

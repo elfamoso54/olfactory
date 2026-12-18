@@ -51,7 +51,7 @@ export function RatingInput({
 
   if (size === "lg") {
     return (
-      <div className="rounded-[2px] bg-surface-muted px-5 pb-5 pt-6 text-center">
+      <div className="rounded-[22px] bg-surface-muted px-5 pb-5 pt-6 text-center">
         <span id={`${name}-label`} className="section-title">
           {label}
         </span>
@@ -62,7 +62,7 @@ export function RatingInput({
           </output>
           <span className="font-serif text-xl text-muted">/10</span>
         </div>
-        <p className="mt-1 h-5 font-serif text-[15px] italic text-muted">{value === null ? "Glisse pour noter" : word(value)}</p>
+        <p className="mt-1 h-5 font-serif text-[15px] text-muted">{value === null ? "Glisse pour noter" : word(value)}</p>
         <div className="mt-3">{slider}</div>
         <div className="mt-1 flex justify-between text-[10px] text-decorative">
           <span>0</span>

@@ -21,7 +21,7 @@ export function QuickAddForm({ initial = null, walkId, shops = [] }: { initial?:
           name="place"
           defaultValue={shops.at(-1)}
           aria-label="Parfumerie"
-          className="h-12 w-full rounded-[2px] border border-border bg-surface px-4 text-base sm:text-sm"
+          className="h-12 w-full rounded-[22px] border border-border bg-surface px-4 text-base sm:text-sm"
         >
           {shops.map((s) => (
             <option key={s}>{s}</option>

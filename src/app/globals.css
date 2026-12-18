@@ -3,43 +3,51 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 /*
- * Olfactory — direction « Maison » : ivoire, brun profond, bordeaux.
- * Contrastes vérifiés sur --background : foreground 13:1, muted 5.6:1, accent 8.9:1.
+ * Olfactory — direction « Studio » (inspirée d'Apple) : épuré, gris neutres, dégradés doux,
+ * typographie système (SF Pro sur iPhone et Mac), coins très arrondis, verre dépoli.
+ * Contrastes vérifiés sur --background : foreground 16:1, muted 5.3:1.
  */
 :root {
-  --background: #faf8f4;      /* blanc cassé */
+  --background: #fbfbfd;
   --surface: #ffffff;
-  --surface-muted: #f5f1e9;   /* ivoire : fond des photos et cartes */
-  --surface-strong: #ede6da;
-  --border: #e4dacb;          /* filets beige clair */
-  --border-strong: #d8c8b5;   /* beige */
-  --foreground: #382a24;      /* brun profond */
-  --muted: #6f6259;           /* taupe foncé, lisible */
-  --decorative: #958779;      /* taupe : décor seulement */
-  --accent: #713d43;          /* bordeaux */
-  --accent-foreground: #faf8f4;
-  --accent-soft: #f1e4e2;
-  --ring: #713d43;
-  --danger: #a3271f;
-  --shadow: 56 42 36;
+  --surface-muted: #f5f5f7;   /* gris Apple : fond des photos et cartes */
+  --surface-strong: #e8e8ed;
+  --border: #e5e5ea;
+  --border-strong: #d2d2d7;
+  --foreground: #1d1d1f;
+  --muted: #6e6e73;
+  --decorative: #86868b;
+  --accent: #1d1d1f;          /* neutre : le relief vient des dégradés */
+  --accent-foreground: #ffffff;
+  --accent-soft: #f0f0f3;
+  --ring: #0071e3;            /* focus clavier, comme sur macOS */
+  --danger: #d70015;
+  --shadow: 0 0 0;
+  /* Dégradé signature : ambre → lavande → bleu brume, très désaturé (sillage) */
+  --grad-ink: linear-gradient(100deg, #b0773f 0%, #9a5fa0 48%, #3f6fb0 100%);
+  --grad-soft: linear-gradient(160deg, #f7f3ee 0%, #f1eef6 50%, #eaf1f8 100%);
+  --grad-photo: radial-gradient(120% 90% at 50% 0%, #ffffff 0%, #f5f5f7 55%, #ececf0 100%);
 }
 
 .dark {
-  --background: #16110f;
-  --surface: #1e1815;
-  --surface-muted: #241d19;
-  --surface-strong: #2e2520;
-  --border: #33291f;
-  --border-strong: #4a3d33;
-  --foreground: #f5f1e9;
-  --muted: #b3a597;
-  --decorative: #7d6f63;
-  --accent: #d59ca2;          /* bordeaux éclairci pour le sombre */
-  --accent-foreground: #16110f;
-  --accent-soft: #3a2427;
-  --ring: #d59ca2;
-  --danger: #ef8a80;
+  --background: #000000;
+  --surface: #1c1c1e;
+  --surface-muted: #161618;
+  --surface-strong: #2c2c2e;
+  --border: #2c2c2e;
+  --border-strong: #3a3a3c;
+  --foreground: #f5f5f7;
+  --muted: #a1a1a6;
+  --decorative: #6e6e73;
+  --accent: #f5f5f7;
+  --accent-foreground: #000000;
+  --accent-soft: #232326;
+  --ring: #2997ff;
+  --danger: #ff6961;
   --shadow: 0 0 0;
+  --grad-ink: linear-gradient(100deg, #f0b27a 0%, #d79be0 48%, #8ab8ff 100%);
+  --grad-soft: linear-gradient(160deg, #1a1714 0%, #17151c 50%, #12171d 100%);
+  --grad-photo: radial-gradient(120% 90% at 50% 0%, #ffffff 0%, #f2f2f5 60%, #e6e6ea 100%);
 }
 
 @theme inline {
@@ -57,9 +65,9 @@
   --color-accent-soft: var(--accent-soft);
   --color-ring: var(--ring);
   --color-danger: var(--danger);
-  --font-sans: var(--font-inter);
-  --font-serif: var(--font-display);
-  --radius-card: 2px;
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", var(--font-inter), system-ui, sans-serif;
+  --font-serif: -apple-system, BlinkMacSystemFont, "SF Pro Display", var(--font-inter), system-ui, sans-serif;
+  --radius-card: 22px;
   --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
@@ -70,8 +78,42 @@ html {
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: var(--font-inter), system-ui, sans-serif;
-  font-feature-settings: "cv11", "ss01";
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", var(--font-inter), system-ui, sans-serif;
+  letter-spacing: -0.006em;
+}
+
+/* Titres : la « serif » d'avant devient l'affichage système, serré et appuyé */
+.font-serif {
+  font-weight: 600;
+  letter-spacing: -0.028em;
+}
+/* Mot mis en valeur dans un titre : dégradé, sans italique */
+.font-serif em,
+h1 em,
+h2 em {
+  font-style: normal;
+  background: var(--grad-ink);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.text-gradient {
+  background: var(--grad-ink);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.bg-grad-soft {
+  background: var(--grad-soft);
+}
+.bg-grad-photo {
+  background: var(--grad-photo);
+}
+/* Verre dépoli (barres de navigation) */
+.glass {
+  background: color-mix(in srgb, var(--background) 72%, transparent);
+  -webkit-backdrop-filter: saturate(180%) blur(20px);
+  backdrop-filter: saturate(180%) blur(20px);
 }
 
 ::selection {
@@ -79,21 +121,19 @@ body {
   color: var(--accent-foreground);
 }
 
-/* Intitulé de section : petites capitales espacées, façon magazine */
+/* Intitulé de section, sobre */
 .section-title {
-  font-family: var(--font-inter), system-ui, sans-serif;
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 600;
-  letter-spacing: 0.22em;
-  text-transform: uppercase;
+  letter-spacing: -0.005em;
   color: var(--muted);
 }
 
+/* Surtitre : petit, appuyé, sans capitales */
 .eyebrow {
-  font-size: 10.5px;
+  font-size: 13px;
   font-weight: 600;
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
+  letter-spacing: -0.005em;
 }
 
 .tabular {
@@ -101,7 +141,7 @@ body {
 }
 
 .shadow-soft {
-  box-shadow: 0 1px 2px rgb(var(--shadow) / 0.04), 0 8px 24px -12px rgb(var(--shadow) / 0.18);
+  box-shadow: 0 1px 2px rgb(var(--shadow) / 0.04), 0 12px 32px -16px rgb(var(--shadow) / 0.22);
 }
 
 .scrollbar-none {
@@ -147,36 +187,38 @@ input[type="range"].range {
   --fill: 50%;
 }
 input[type="range"].range::-webkit-slider-runnable-track {
-  height: 3px;
-  border-radius: 3px;
-  background: linear-gradient(to right, var(--accent) var(--fill), var(--border-strong) var(--fill));
+  height: 6px;
+  border-radius: 6px;
+  background: linear-gradient(to right, var(--foreground) var(--fill), var(--surface-strong) var(--fill));
 }
 input[type="range"].range::-moz-range-track {
-  height: 3px;
-  border-radius: 3px;
-  background: var(--border-strong);
+  height: 6px;
+  border-radius: 6px;
+  background: var(--surface-strong);
 }
 input[type="range"].range::-moz-range-progress {
-  height: 3px;
-  background: var(--accent);
+  height: 6px;
+  border-radius: 6px;
+  background: var(--foreground);
 }
 input[type="range"].range::-webkit-slider-thumb {
   -webkit-appearance: none;
-  margin-top: -10.5px;
-  width: 24px;
-  height: 24px;
+  margin-top: -11px;
+  width: 28px;
+  height: 28px;
   border-radius: 999px;
-  background: var(--surface);
-  border: 1.5px solid var(--accent);
-  box-shadow: 0 2px 8px rgb(var(--shadow) / 0.2);
+  background: #ffffff;
+  border: 0.5px solid rgb(0 0 0 / 0.04);
+  box-shadow: 0 3px 8px rgb(0 0 0 / 0.15), 0 1px 1px rgb(0 0 0 / 0.16);
   transition: transform 0.15s;
 }
 input[type="range"].range::-moz-range-thumb {
-  width: 22px;
-  height: 22px;
+  width: 26px;
+  height: 26px;
   border-radius: 999px;
-  background: var(--surface);
-  border: 1.5px solid var(--accent);
+  background: #ffffff;
+  border: none;
+  box-shadow: 0 3px 8px rgb(0 0 0 / 0.15);
 }
 input[type="range"].range:active::-webkit-slider-thumb {
   transform: scale(1.15);
@@ -185,7 +227,7 @@ input[type="range"].range.is-empty::-webkit-slider-runnable-track {
   background: var(--border);
 }
 input[type="range"].range.is-empty::-webkit-slider-thumb {
-  border-color: var(--decorative);
+  box-shadow: 0 2px 6px rgb(0 0 0 / 0.12);
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -71,7 +71,7 @@ async function Compare({ searchParams }: { searchParams: Promise<Params> }) {
         ))}
       </div>
 
-      <section className="mt-10 rounded-[2px] bg-surface-muted p-5 md:p-8">
+      <section className="mt-10 rounded-[22px] bg-surface-muted p-5 md:p-8">
         <p className="section-title mb-3">En commun</p>
         {shared.size || sharedAccords.length ? (
           <>
@@ -91,7 +91,7 @@ async function Compare({ searchParams }: { searchParams: Promise<Params> }) {
       <dl className="mt-10 divide-y divide-border border-y border-border">
         {rows.map(([label, get]) => (
           <div key={label} className="grid grid-cols-[1fr_1fr] gap-4 py-3.5 text-sm md:grid-cols-[10rem_1fr_1fr]">
-            <dt className="col-span-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-muted md:col-span-1 md:self-center">{label}</dt>
+            <dt className="col-span-2 text-[13px] font-semibold text-muted md:col-span-1 md:self-center">{label}</dt>
             <dd>{get(fa)}</dd>
             <dd>{get(fb)}</dd>
           </div>

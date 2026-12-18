@@ -42,7 +42,7 @@ async function Entry({ params, searchParams }: { params: Promise<{ id: string }>
   return (
     <article>
       {isNew ? (
-        <p role="status" className="animate-rise mb-6 rounded-[2px] border-l-2 border-accent bg-accent-soft py-3 pl-4 text-sm">
+        <p role="status" className="animate-rise mb-6 rounded-[22px] bg-surface-muted px-4 py-3 text-sm">
           Découverte enregistrée. Complète-la maintenant ou plus tard.
         </p>
       ) : null}
@@ -92,7 +92,7 @@ async function Entry({ params, searchParams }: { params: Promise<{ id: string }>
         <h2 id="photos" className="mb-4 section-title">Photos</h2>
         <ul className="grid grid-cols-3 gap-3 sm:grid-cols-4">
           {photos.map((p) => (
-            <li key={p.id} className="relative aspect-square overflow-hidden rounded-[2px] bg-surface-muted">
+            <li key={p.id} className="relative aspect-square overflow-hidden rounded-[22px] bg-surface-muted">
               {p.url ? <Image src={p.url} alt="Photo personnelle" fill sizes="200px" className="object-cover" unoptimized /> : null}
               <form action={deletePhoto.bind(null, e.id, p.id)} className="absolute right-1.5 top-1.5">
                 <button type="submit" aria-label="Supprimer la photo" className="rounded-full bg-background/90 p-1.5 text-foreground">

@@ -112,12 +112,12 @@ async function Collection({ searchParams }: { searchParams: Promise<Params> }) {
           </div>
         </div>
         <div className="flex items-center gap-3 overflow-hidden">
-          <span className="shrink-0 text-[11px] font-semibold uppercase tracking-[0.14em] text-muted">Trier</span>
+          <span className="shrink-0 text-[13px] font-semibold text-muted">Trier</span>
           <Segmented label="Tri" value={sort} options={Object.entries(SORTS).map(([value, label]) => ({ value, label }))} hrefFor={(v) => href({ sort: v })} />
         </div>
         {families.length > 1 ? (
           <div className="flex items-center gap-3 overflow-hidden">
-            <span className="shrink-0 text-[11px] font-semibold uppercase tracking-[0.14em] text-muted">Famille</span>
+            <span className="shrink-0 text-[13px] font-semibold text-muted">Famille</span>
             <Segmented label="Famille" value={family} options={[{ value: "", label: "Toutes" }, ...families.map((f) => ({ value: f, label: f }))]} hrefFor={(v) => href({ family: v })} />
           </div>
         ) : null}
@@ -146,7 +146,7 @@ async function Collection({ searchParams }: { searchParams: Promise<Params> }) {
         <ul className="space-y-2">
           {rows.map((r, i) => (
             <li key={r.id} className="animate-rise" style={{ "--i": i } as React.CSSProperties}>
-              <Link href={`/collection/${r.id}`} className="grid grid-cols-[4.5rem_1fr_auto] items-center gap-4 rounded-[2px] bg-surface p-2.5 pr-4 transition-shadow hover:shadow-soft">
+              <Link href={`/collection/${r.id}`} className="grid grid-cols-[4.5rem_1fr_auto] items-center gap-4 rounded-[22px] bg-surface p-2.5 pr-4 transition-shadow hover:shadow-soft">
                 <BottleImage src={r.fragrance.imageUrl} alt={r.name} name={r.name} brand={r.brand} label="mono" sizes="72px" />
                 <span className="min-w-0">
                   <span className="eyebrow block truncate text-muted">{r.brand}</span>
@@ -161,7 +161,7 @@ async function Collection({ searchParams }: { searchParams: Promise<Params> }) {
         </ul>
       )}
 
-      <section className="mt-20 grid gap-10 rounded-[2px] bg-surface-muted p-6 md:grid-cols-2 md:p-10">
+      <section className="mt-20 grid gap-10 rounded-[22px] bg-surface-muted p-6 md:grid-cols-2 md:p-10">
         <h2 className="font-serif text-[1.9rem] leading-tight md:col-span-2">Ton dressing en détail</h2>
         <Breakdown title="Par maison" items={stats.byBrand} />
         <Breakdown title="Par famille olfactive" items={stats.byFamily} />
@@ -180,7 +180,7 @@ function MiniList({ title, items }: { title: string; items: { id: string; name: 
         {items.map((it, i) => (
           <li key={it.id}>
             <Link href={`/collection/${it.id}`} className="flex items-baseline gap-3 text-sm hover:text-accent">
-              <span className="font-serif text-lg italic text-decorative">{i + 1}</span>
+              <span className="font-serif text-lg text-decorative">{i + 1}</span>
               <span className="min-w-0 flex-1 truncate">
                 <span className="font-serif text-base">{it.name}</span> <span className="text-muted">· {it.brand}</span>
               </span>

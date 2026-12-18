@@ -22,7 +22,7 @@ async function Form({ searchParams }: { searchParams: Params }) {
 export default function LoginPage({ searchParams }: { searchParams: Params }) {
   return (
     <main className="mx-auto flex min-h-dvh max-w-sm flex-col justify-center px-6 py-12">
-      <p className="text-xs font-semibold tracking-[0.32em]">OLFACTORY</p>
+      <p className="text-[13px] font-semibold">OLFACTORY</p>
       <p className="mb-12 mt-1 text-sm text-muted">Discover. Collect. Experience.</p>
       <h1 className="mb-6 font-serif text-2xl font-normal">Connexion</h1>
       <Suspense fallback={<div className="h-40" />}>

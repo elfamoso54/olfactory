@@ -61,7 +61,7 @@ export function FragrancePicker({ initial = null, autoFocus = false }: { initial
 
   if (picked) {
     return (
-      <div className="animate-rise flex items-center gap-4 rounded-[2px] bg-surface-muted p-3 pr-2">
+      <div className="animate-rise flex items-center gap-4 rounded-[22px] bg-surface-muted p-3 pr-2">
         <HiddenPick hit={picked} />
         <BottleImage src={picked.imageUrl ?? null} alt={picked.label} name={picked.label} brand={picked.brand} label="mono" sizes="80px" className="w-20 shrink-0 bg-surface" />
         <div className="min-w-0 flex-1">
@@ -78,7 +78,7 @@ export function FragrancePicker({ initial = null, autoFocus = false }: { initial
 
   if (manual) {
     return (
-      <fieldset className="space-y-3 rounded-[2px] bg-surface-muted p-4">
+      <fieldset className="space-y-3 rounded-[22px] bg-surface-muted p-4">
         <legend className="sr-only">Saisie manuelle</legend>
         <p className="font-serif text-xl">Saisie manuelle</p>
         <input type="hidden" name="pick_kind" value="manual" />
@@ -114,7 +114,7 @@ export function FragrancePicker({ initial = null, autoFocus = false }: { initial
       {status === "error" ? <p className="mt-3 text-sm text-danger">Recherche indisponible. Réessaie ou saisis le parfum à la main.</p> : null}
       {errors.length ? <p className="mt-3 text-xs text-muted">{errors.join(" · ")}</p> : null}
       {hits.length > 0 && query.trim().length >= 2 ? (
-        <ul className="animate-rise mt-3 max-h-[22rem] divide-y divide-border overflow-y-auto rounded-[2px] border border-border bg-surface shadow-soft" role="listbox" aria-label="Résultats">
+        <ul className="animate-rise mt-3 max-h-[22rem] divide-y divide-border overflow-y-auto rounded-[22px] border border-border bg-surface shadow-soft" role="listbox" aria-label="Résultats">
           {hits.map((h) => (
             <li key={h.key} role="option" aria-selected={false}>
               <button type="button" onClick={() => setPicked(h)} className="flex w-full items-center gap-3 px-3 py-2.5 text-left transition-colors hover:bg-surface-muted">

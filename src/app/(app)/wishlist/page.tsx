@@ -89,7 +89,7 @@ async function Wishes({ searchParams }: { searchParams: Promise<{ sort?: string 
       {bought.length ? (
         <section className="mt-12">
           <h2 className="mb-4 font-serif text-2xl">Déjà adoptées</h2>
-          <ul className="divide-y divide-border rounded-[2px] bg-surface-muted px-4">
+          <ul className="divide-y divide-border rounded-[22px] bg-surface-muted px-4">
             {bought.map((w) => (
               <li key={w.id} className="flex items-center justify-between gap-3 py-3 text-sm">
                 <span className="min-w-0 truncate">
@@ -130,9 +130,9 @@ function WishTile({ w, index }: { w: Wish; index: number }) {
         index={index}
         badge={<TileBadge tone={w.priority === 1 ? "accent" : "light"}>{PRIORITY[w.priority]}</TileBadge>}
         meta={prices || "Prix non renseigné"}
-        footer={w.comment ? <p className="mt-1.5 line-clamp-2 font-serif text-[13px] italic text-muted">« {w.comment} »</p> : null}
+        footer={w.comment ? <p className="mt-1.5 line-clamp-2 font-serif text-[13px] text-muted">« {w.comment} »</p> : null}
       />
-      <Link href={`/collection/new?${buy}`} className="mt-2.5 inline-flex text-[11px] font-semibold uppercase tracking-[0.14em] text-accent hover:underline">
+      <Link href={`/collection/new?${buy}`} className="mt-2.5 inline-flex text-[13px] font-semibold text-accent hover:underline">
         Je l&apos;ai acheté →
       </Link>
     </li>

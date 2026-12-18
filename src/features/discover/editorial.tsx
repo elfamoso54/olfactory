@@ -4,11 +4,12 @@ import { BottleImage } from "./bottle-image";
 import { pickHref, type House, type Pick, type Theme } from "@/lib/catalog/editorial.server";
 import { cn } from "@/lib/utils";
 
+/** Ambiances des collections : dégradés doux, comme des matières (lumière, sable, pétale, graphite). */
 export const TONES: Record<Theme["tone"], string> = {
-  ivory: "bg-surface-strong text-foreground",
-  beige: "bg-[#d8c8b5] text-[#382a24]",
-  bordeaux: "bg-[#713d43] text-[#faf8f4]",
-  brown: "bg-[#382a24] text-[#f5f1e9]",
+  ivory: "bg-[linear-gradient(150deg,#f5f5f7_0%,#e9eef5_100%)] text-[#1d1d1f]",
+  beige: "bg-[linear-gradient(150deg,#f6ede3_0%,#e6d3bf_100%)] text-[#1d1d1f]",
+  bordeaux: "bg-[linear-gradient(150deg,#f7e8ec_0%,#d9b3c2_100%)] text-[#1d1d1f]",
+  brown: "bg-[linear-gradient(150deg,#2c2c2e_0%,#1d1d1f_60%,#3a2f28_100%)] text-[#f5f5f7]",
 };
 
 /** Bandeau d'ouverture : titre de saison et trois parfums en composition asymétrique. */
@@ -19,14 +20,14 @@ export function Hero({ theme, picks, search }: { theme: Theme; picks: Pick[]; se
   return (
     <section className="grid gap-8 md:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] md:items-end md:gap-12">
       <div className="animate-rise">
-        <p className="eyebrow text-accent">Sélection de saison</p>
-        <h1 className="mt-4 font-serif text-[2.9rem] leading-[0.98] tracking-[-0.025em] md:text-[4.4rem]">
-          {season.join(" ")} <em className="text-accent">{last}</em>
+        <p className="eyebrow text-muted">Sélection de saison</p>
+        <h1 className="mt-3 font-serif text-[2.75rem] leading-[1.02] md:text-[4.5rem]">
+          {season.join(" ")} <em>{last}</em>
         </h1>
-        <p className="mt-5 max-w-sm text-[15px] leading-relaxed text-muted">{theme.blurb}</p>
+        <p className="mt-4 max-w-sm text-[17px] leading-snug text-muted">{theme.blurb}</p>
         <div className="mt-8">{search}</div>
-        <Link href={`/theme/${theme.id}`} className="mt-6 inline-flex items-center gap-2 text-[12px] font-semibold uppercase tracking-[0.16em] text-foreground hover:text-accent">
-          Voir toute la sélection <ArrowRight className="size-3.5" />
+        <Link href={`/theme/${theme.id}`} className="mt-6 inline-flex items-center gap-1.5 text-[15px] font-medium text-[#0066cc] hover:underline dark:text-[#2997ff]">
+          Voir toute la sélection <ArrowRight className="size-4" />
         </Link>
       </div>
       {main ? (
@@ -54,7 +55,7 @@ function PickCard({ pick, className, large = false, index = 0 }: { pick: Pick; c
         sizes={large ? "(min-width: 768px) 30vw, 55vw" : "(min-width: 768px) 20vw, 40vw"}
       />
       {large && pick.character ? (
-        <p className="absolute inset-x-0 bottom-0 hidden bg-gradient-to-t from-[#382a24]/80 to-transparent p-5 pt-16 font-serif text-[15px] italic leading-snug text-[#faf8f4] md:block">
+        <p className="absolute inset-x-3 bottom-3 hidden rounded-2xl bg-white/70 p-4 text-[14px] leading-snug text-[#1d1d1f] backdrop-blur-xl md:block">
           {pick.character}
         </p>
       ) : null}
@@ -68,11 +69,11 @@ export function Rail({ title, kicker, href, children }: { title: string; kicker?
     <section className="mt-16 md:mt-24">
       <div className="mb-6 flex items-end justify-between gap-4">
         <div>
-          {kicker ? <p className="eyebrow mb-2 text-accent">{kicker}</p> : null}
-          <h2 className="font-serif text-[1.9rem] leading-tight md:text-[2.4rem]">{title}</h2>
+          {kicker ? <p className="eyebrow mb-1 text-muted">{kicker}</p> : null}
+          <h2 className="font-serif text-[1.75rem] leading-tight md:text-[2.5rem]">{title}</h2>
         </div>
         {href ? (
-          <Link href={href} className="shrink-0 text-[12px] font-semibold uppercase tracking-[0.14em] text-muted hover:text-accent">
+          <Link href={href} className="shrink-0 text-[15px] text-[#0066cc] hover:underline dark:text-[#2997ff]">
             Tout voir
           </Link>
         ) : null}
@@ -83,21 +84,21 @@ export function Rail({ title, kicker, href, children }: { title: string; kicker?
 }
 
 export function ScrollRow({ children, className }: { children: React.ReactNode; className?: string }) {
-  return <ul className={cn("scrollbar-none -mx-5 flex snap-x snap-mandatory gap-4 overflow-x-auto scroll-px-5 px-5 pb-2 md:mx-0 md:grid md:grid-cols-4 md:gap-6 md:overflow-visible md:px-0", className)}>{children}</ul>;
+  return <ul className={cn("scrollbar-none -mx-5 flex snap-x snap-mandatory gap-3 overflow-x-auto scroll-px-5 px-5 pb-2 md:mx-0 md:grid md:grid-cols-4 md:gap-6 md:overflow-visible md:px-0", className)}>{children}</ul>;
 }
 
 export function ThemeCard({ theme, index = 0 }: { theme: Theme; index?: number }) {
   return (
     <Link
       href={`/theme/${theme.id}`}
-      className={cn("animate-rise group flex aspect-[4/5] flex-col justify-between rounded-[2px] p-5 md:aspect-[5/4] transition-transform duration-300 hover:-translate-y-1 md:p-7", TONES[theme.tone])}
+      className={cn("animate-rise group flex aspect-[4/5] flex-col justify-between overflow-hidden rounded-[28px] p-6 transition-transform duration-500 ease-[var(--ease-out-soft)] hover:scale-[1.015] active:scale-[0.98] md:aspect-[5/4] md:p-8", TONES[theme.tone])}
       style={{ "--i": index } as React.CSSProperties}
     >
-      <span className="eyebrow opacity-70">{theme.kicker}</span>
+      <span className="eyebrow opacity-60">{theme.kicker}</span>
       <span>
-        <span className="block font-serif text-[1.7rem] leading-[1.05] md:text-[2.1rem]">{theme.title}</span>
-        <span className="mt-3 block text-[13px] leading-relaxed opacity-80">{theme.blurb}</span>
-        <span className="mt-5 inline-flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.16em]">
+        <span className="block font-serif text-[1.75rem] leading-[1.05] md:text-[2.2rem]">{theme.title}</span>
+        <span className="mt-2 block text-[14px] leading-snug opacity-75">{theme.blurb}</span>
+        <span className="mt-5 inline-flex h-9 items-center gap-1.5 rounded-full bg-white/25 px-4 text-[14px] font-medium backdrop-blur-md">
           Explorer <ArrowRight className="size-3.5 transition-transform group-hover:translate-x-1" />
         </span>
       </span>
@@ -109,11 +110,11 @@ export function HouseCard({ house, index = 0 }: { house: House; index?: number }
   return (
     <Link
       href={`/search?q=${encodeURIComponent(house.name)}`}
-      className="animate-rise group flex h-full flex-col justify-between rounded-[2px] border border-border bg-surface p-5 transition-[border-color,transform] duration-300 hover:-translate-y-0.5 hover:border-border-strong"
+      className="animate-rise group flex h-full flex-col justify-between rounded-[22px] bg-surface p-5 shadow-soft transition-transform duration-500 ease-[var(--ease-out-soft)] hover:scale-[1.015] active:scale-[0.98] dark:bg-surface"
       style={{ "--i": index } as React.CSSProperties}
     >
-      <span className="eyebrow text-muted">{[house.country, house.founded ? `depuis ${house.founded}` : null].filter(Boolean).join(" · ")}</span>
-      <span className="mt-8 block font-serif text-[1.6rem] leading-tight group-hover:text-accent">{house.name}</span>
+      <span className="text-[12px] font-medium text-muted">{[house.country, house.founded ? `depuis ${house.founded}` : null].filter(Boolean).join(" · ")}</span>
+      <span className="mt-8 block font-serif text-[1.5rem] leading-tight">{house.name}</span>
       <span className="mt-3 block text-xs leading-relaxed text-muted">
         {house.knownFor.length ? <>Connue pour {house.knownFor.slice(0, 3).join(", ")}</> : `${house.count} parfums répertoriés`}
       </span>

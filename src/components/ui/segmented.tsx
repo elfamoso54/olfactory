@@ -14,8 +14,8 @@ export function Segmented({ label, options, value, hrefFor, className }: { label
             aria-current={active ? "true" : undefined}
             scroll={false}
             className={cn(
-              "inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full border px-3.5 text-[13px] transition-colors duration-200",
-              active ? "border-foreground bg-foreground text-background" : "border-border bg-surface text-muted hover:border-border-strong hover:text-foreground",
+              "inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full px-4 text-[14px] font-medium transition-colors duration-200",
+              active ? "bg-foreground text-background" : "bg-surface-strong/70 text-foreground/80 hover:bg-surface-strong",
             )}
           >
             {o.label}

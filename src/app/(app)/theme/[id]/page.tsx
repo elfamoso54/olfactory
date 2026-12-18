@@ -27,7 +27,7 @@ async function ThemeView({ params }: { params: Promise<{ id: string }> }) {
       <Link href="/" className="-mt-2 mb-4 inline-flex h-10 items-center gap-1.5 text-[13px] text-muted hover:text-foreground">
         <ArrowLeft className="size-4" strokeWidth={1.5} /> Découvrir
       </Link>
-      <header className={cn("-mx-5 mb-12 px-5 py-14 md:mx-0 md:rounded-[2px] md:px-12 md:py-20", TONES[theme.tone])}>
+      <header className={cn("mb-12 rounded-[28px] px-6 py-14 md:px-12 md:py-20", TONES[theme.tone])}>
         <p className="eyebrow opacity-70">{theme.kicker}</p>
         <h1 className="mt-4 font-serif text-[2.6rem] leading-[1] md:text-[4rem]">{theme.title}</h1>
         <p className="mt-4 max-w-md text-[15px] leading-relaxed opacity-85">{theme.blurb}</p>
