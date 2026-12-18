@@ -1,0 +1,73 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Olfactory design tokens — see docs/design-system.md */
+:root {
+  --background: #f5f1e9;      /* ivoire */
+  --surface: #ffffff;
+  --surface-muted: #ece5d9;
+  --border: #ded2c0;          /* sable */
+  --foreground: #352820;      /* brun profond — 12.6:1 */
+  --muted: #6b5e52;           /* taupe foncé — 5.6:1 */
+  --decorative: #948577;      /* taupe — décoratif seulement (3.2:1) */
+  --accent: #713d43;          /* bordeaux — 7.6:1 */
+  --accent-foreground: #ffffff;
+  --ring: #713d43;
+  --danger: #9b2c2c;
+}
+
+.dark {
+  --background: #1c1714;
+  --surface: #26201c;
+  --surface-muted: #2f2823;
+  --border: #3a312b;
+  --foreground: #ede6da;      /* 14.3:1 */
+  --muted: #a89a8c;           /* 6.5:1 */
+  --decorative: #948577;
+  --accent: #c98a8f;          /* vieux rose — 6.4:1 */
+  --accent-foreground: #1c1714;
+  --ring: #c98a8f;
+  --danger: #e08a8a;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-surface: var(--surface);
+  --color-surface-muted: var(--surface-muted);
+  --color-border: var(--border);
+  --color-foreground: var(--foreground);
+  --color-muted: var(--muted);
+  --color-decorative: var(--decorative);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-ring: var(--ring);
+  --color-danger: var(--danger);
+  --font-sans: var(--font-inter);
+  --font-serif: var(--font-cormorant);
+  --radius-card: 12px;
+}
+
+html {
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-inter), system-ui, sans-serif;
+  font-feature-settings: "cv11", "ss01";
+}
+
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
