@@ -44,7 +44,7 @@ export function Hero({ theme, picks, search }: { theme: Theme; picks: Pick[]; se
 
 function PickCard({ pick, className, large = false, index = 0 }: { pick: Pick; className?: string; large?: boolean; index?: number }) {
   return (
-    <Link href={pickHref(pick)} prefetch={false} className={cn("animate-rise group relative block overflow-hidden", className)} style={{ "--i": index } as React.CSSProperties}>
+    <Link href={pickHref(pick)} prefetch={false} className={cn("animate-rise group relative block overflow-hidden rounded-[22px] [transform:translateZ(0)]", className)} style={{ "--i": index } as React.CSSProperties}>
       <BottleImage
         src={pick.imageUrl}
         alt={`${pick.name}, ${pick.brand}`}
@@ -91,7 +91,7 @@ export function ThemeCard({ theme, index = 0 }: { theme: Theme; index?: number }
   return (
     <Link
       href={`/theme/${theme.id}`}
-      className={cn("animate-rise group flex aspect-[4/5] flex-col justify-between overflow-hidden rounded-[28px] p-6 transition-transform duration-500 ease-[var(--ease-out-soft)] hover:scale-[1.015] active:scale-[0.98] md:aspect-[5/4] md:p-8", TONES[theme.tone])}
+      className={cn("animate-rise group flex aspect-[4/5] flex-col justify-between overflow-hidden rounded-[28px] p-6 transition-transform duration-500 ease-[var(--ease-out-soft)] hover:scale-[1.015] active:scale-[0.98] dark:ring-1 dark:ring-white/10 md:aspect-[5/4] md:p-8", TONES[theme.tone])}
       style={{ "--i": index } as React.CSSProperties}
     >
       <span className="eyebrow opacity-60">{theme.kicker}</span>
