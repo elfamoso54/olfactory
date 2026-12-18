@@ -32,9 +32,16 @@ export function BottleImage({
   const show = src && !failed;
 
   return (
-    <div className={cn("relative isolate flex aspect-[4/5] items-center justify-center overflow-hidden rounded-[2px] bg-surface-muted", className)}>
+    <div
+      className={cn(
+        "relative isolate flex aspect-[4/5] items-center justify-center overflow-hidden rounded-[2px] bg-surface-muted",
+        // En mode sombre, la photo garde un fond papier clair : les packshots sur fond blanc s'y fondent sans cadre
+        show && "dark:bg-[#ebe4d8]",
+        className,
+      )}
+    >
       {/* lumière douce, façon studio */}
-      <span aria-hidden className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(120%_80%_at_50%_10%,rgb(255_255_255/0.75),transparent_60%)] dark:bg-[radial-gradient(120%_80%_at_50%_10%,rgb(255_255_255/0.05),transparent_60%)]" />
+      <span aria-hidden className={`pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(120%_80%_at_50%_10%,rgb(255_255_255/0.75),transparent_60%)] ${show ? "" : "dark:bg-[radial-gradient(120%_80%_at_50%_10%,rgb(255_255_255/0.05),transparent_60%)]"}`} />
       {show ? (
         <Image
           src={src}
@@ -46,7 +53,7 @@ export function BottleImage({
           onLoad={() => setLoaded(true)}
           onError={() => setFailed(true)}
           className={cn(
-            "object-contain p-[9%] mix-blend-multiply transition-[opacity,transform] duration-700 ease-[var(--ease-out-soft)] dark:mix-blend-normal",
+            "object-contain p-[9%] mix-blend-multiply transition-[opacity,transform] duration-700 ease-[var(--ease-out-soft)]",
             loaded ? "opacity-100" : "opacity-0",
             "group-hover:scale-[1.04]",
           )}

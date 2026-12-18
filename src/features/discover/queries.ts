@@ -98,10 +98,11 @@ export async function getRecentlyViewed(limit = 8) {
   const { data } = await supabase
     .schema("catalog")
     .from("fragrances")
-    .select("slug, name, year, family, image_url, brand:brands(name)")
+    .select("id, slug, name, year, family, image_url, brand:brands(name)")
     .order("fetched_at", { ascending: false })
     .limit(limit);
   return (data ?? []).map((r) => ({
+    id: r.id as string,
     slug: r.slug,
     name: r.name,
     year: r.year,

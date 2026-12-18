@@ -6,6 +6,7 @@ import { FragranceTile, TileGrid } from "@/features/discover/fragrance-tile";
 import { Hero, HouseCard, Rail, ScrollRow, ThemeCard } from "@/features/discover/editorial";
 import { getRecentlyViewed } from "@/features/discover/queries";
 import { loadTaste } from "@/features/profile/queries";
+import { backfillImages } from "@/lib/catalog/bottle-image.server";
 import { THEMES, nicheHouses, rotateDaily, seasonTheme, themePicks, warmPicks } from "@/lib/catalog/editorial.server";
 
 export default function DiscoverPage() {
@@ -72,6 +73,7 @@ async function SeasonHero() {
 async function ForYou() {
   const { recs } = await loadTaste();
   if (!recs.length) return null;
+  after(() => backfillImages(recs.slice(0, 8).map((r) => r.id), 4).catch(() => null));
   return (
     <Rail title="Pour toi" kicker="D'après tes goûts">
       <ScrollRow>
@@ -104,6 +106,7 @@ async function Houses() {
 async function Recent() {
   const recent = await getRecentlyViewed(8);
   if (!recent.length) return null;
+  after(() => backfillImages(recent.map((f) => f.id), 4).catch(() => null));
   return (
     <Rail title="Vus récemment" kicker="Ton catalogue">
       <TileGrid>
