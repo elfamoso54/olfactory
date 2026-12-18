@@ -62,13 +62,21 @@ export async function hasCleanBackground(input: Buffer): Promise<boolean> {
       const o = (y * info.width + x) * 4;
       return [data[o], data[o + 1], data[o + 2], data[o + 3]];
     };
-    const corners = [
+    // Coins et milieux des bords : fond de studio uni et clair (blanc ou gris très pâle), pas une mise en scène
+    const points = [
       [1, 1],
       [46, 1],
       [1, 46],
       [46, 46],
+      [24, 1],
+      [1, 24],
+      [46, 24],
     ].map(([x, y]) => px(x, y));
-    return corners.every(([r, g, b, a]) => a < 20 || (r > 228 && g > 228 && b > 228));
+    const opaque = points.filter(([, , , a]) => a >= 20);
+    if (!opaque.length) return true;
+    const light = opaque.every(([r, g, b]) => Math.min(r, g, b) > 205 && Math.max(r, g, b) - Math.min(r, g, b) < 16);
+    const lum = opaque.map(([r, g, b]) => (r + g + b) / 3);
+    return light && Math.max(...lum) - Math.min(...lum) < 18;
   } catch {
     return false;
   }
