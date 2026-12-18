@@ -16,17 +16,18 @@ export function LoginForm({ next }: { next: string }) {
         <input type="hidden" name="email" value={emailState.email} />
         <input type="hidden" name="next" value={next} />
         <p className="text-sm text-muted">
-          {emailState.info} Ouvre le lien reçu <strong>dans ce navigateur</strong>, ou saisis le code s&apos;il y en a un.
+          {emailState.info} Touche le lien reçu. Depuis l&apos;icône de l&apos;écran d&apos;accueil : appui long sur le lien,
+          « Copier le lien », puis colle-le ici.
         </p>
         <label className="block">
-          <span className="mb-1.5 block text-sm font-medium">Code</span>
+          <span className="mb-1.5 block text-sm font-medium">Lien (ou code)</span>
           <Input
             name="token"
-            inputMode="numeric"
             autoComplete="one-time-code"
-            autoFocus
+            autoCapitalize="none"
+            autoCorrect="off"
+            spellCheck={false}
             required
-            className="tabular text-center text-xl tracking-[0.4em]"
             aria-invalid={Boolean(error)}
             aria-describedby={error ? "code-error" : undefined}
           />

@@ -11,7 +11,7 @@ async function Form({ searchParams }: { searchParams: Params }) {
     <>
       {error === "link" ? (
         <p role="alert" className="mb-4 text-sm text-danger">
-          Lien invalide ou expiré. Ouvre-le dans le navigateur où tu l&apos;as demandé, ou demande-en un nouveau.
+          Lien invalide ou expiré. Demande-en un nouveau.
         </p>
       ) : null}
       <LoginForm next={next ?? "/"} />
