@@ -44,7 +44,7 @@ async function searchFragella(query: string): Promise<ObfProduct[] | null> {
 
 /** Recherche d'images web : SerpApi (Google Images, 250/mois gratuits) ou Brave (crédit mensuel gratuit). */
 async function searchWebImages(query: string): Promise<WebImage[] | null> {
-  const serp = process.env.SERPAPI_KEY;
+  const serp = (process.env.SERPAPI_KEY ?? process.env.SERAPI_KEY);
   const brave = process.env.BRAVE_SEARCH_API_KEY;
   if (serp) {
     const url = new URL("https://serpapi.com/search.json");
@@ -69,7 +69,7 @@ async function searchWebImages(query: string): Promise<WebImage[] | null> {
   return null;
 }
 
-export const imageSearchConfigured = () => Boolean(process.env.SERPAPI_KEY || process.env.BRAVE_SEARCH_API_KEY);
+export const imageSearchConfigured = () => Boolean((process.env.SERPAPI_KEY ?? process.env.SERAPI_KEY) || process.env.BRAVE_SEARCH_API_KEY);
 
 /**
  * Ajoute la photo du flacon à une fiche qui n'en a pas : Open Beauty Facts, puis recherche d'images (vraies photos), puis Fragella (IA).
@@ -79,7 +79,7 @@ export async function ensureBottleImage(f: { id: string; brand: string; name: st
   const admin = createCatalogAdminClient();
   if (!admin) return null;
   // La clé dépend des sources actives : ajouter une clé d'API relance la recherche aussitôt
-  const sources = `${process.env.SERPAPI_KEY || process.env.BRAVE_SEARCH_API_KEY ? "w" : ""}${process.env.FRAGELLA_API_KEY ? "f" : ""}`;
+  const sources = `${(process.env.SERPAPI_KEY ?? process.env.SERAPI_KEY) || process.env.BRAVE_SEARCH_API_KEY ? "w" : ""}${process.env.FRAGELLA_API_KEY ? "f" : ""}`;
   const cacheKey = `image:${f.id}:${sources}`;
   const { data: tried } = await admin.from("search_cache").select("fetched_at").eq("provider", "img").eq("query_norm", cacheKey).maybeSingle();
   if (tried && Date.now() - new Date(tried.fetched_at).getTime() < RETRY_AFTER_MS) return null;
