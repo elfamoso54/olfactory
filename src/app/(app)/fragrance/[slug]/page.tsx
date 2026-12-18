@@ -9,7 +9,7 @@ import { SourceBadge } from "@/features/discover/source-badge";
 import { getFragranceBySlug } from "@/features/discover/queries";
 import { getSimilarFromProviders } from "@/lib/catalog/service";
 import { FragranceActions } from "@/features/discover/fragrance-actions";
-import { ensureBottleImage } from "@/lib/catalog/bottle-image.server";
+import { ensureBottleImage, isFragellaImage } from "@/lib/catalog/bottle-image.server";
 import { uploadBottlePhoto } from "@/features/discover/bottle-photo-actions";
 import { BottlePhotoButton } from "@/features/discover/bottle-photo-button";
 
@@ -52,6 +52,8 @@ export default async function FragrancePage({ params }: { params: Promise<{ slug
               </a>
               , licence CC BY-SA
             </figcaption>
+          ) : isFragellaImage(imageUrl) ? (
+            <figcaption className="mt-2 text-[11px] text-muted">Image générée par IA (Fragella), pas une photo.</figcaption>
           ) : null}
           <BottlePhotoButton action={uploadBottlePhoto.bind(null, f.id, f.slug)} label={imageUrl ? "Remplacer par ma photo" : "Ajouter ma photo du flacon"} />
         </figure>

@@ -24,3 +24,12 @@ describe("pickBottleImage", () => {
     expect(pickBottleImage([{ product_name: "Hermès Terre d'Hermès", image_front_url: "https://evil.example/x.jpg" }], { brand: "Hermès", name: "Terre d'Hermès", concentration: null })).toBeNull();
   });
 });
+
+describe("pickBottleImage (autre source)", () => {
+  it("accepte un autre domaine si on l'autorise", () => {
+    const p = [{ product_name: "Aventus", brands: "Creed", image_front_url: "https://cdn.example.com/a.webp" }];
+    const t = { brand: "Creed", name: "Aventus", concentration: null };
+    expect(pickBottleImage(p, t)).toBeNull();
+    expect(pickBottleImage(p, t, /^https:\/\//)).toBe("https://cdn.example.com/a.webp");
+  });
+});

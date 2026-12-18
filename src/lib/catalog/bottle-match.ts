@@ -28,6 +28,7 @@ function words(text: string) {
 export function pickBottleImage(
   products: ObfProduct[],
   target: { brand: string; name: string; concentration: string | null },
+  allowedUrl: RegExp = /^https:\/\/images\.openbeautyfacts\.org\//,
 ): string | null {
   const nameWords = words(target.name);
   const brandWords = words(target.brand);
@@ -37,7 +38,7 @@ export function pickBottleImage(
   let best: { url: string; score: number } | null = null;
   for (const p of products) {
     const url = p.image_front_url;
-    if (!url || !/^https:\/\/images\.openbeautyfacts\.org\//.test(url)) continue;
+    if (!url || !allowedUrl.test(url)) continue;
     const label = `${p.brands ?? ""} ${p.product_name ?? ""}`;
     const have = new Set(words(label));
     const inName = new Set(words(p.product_name ?? ""));
