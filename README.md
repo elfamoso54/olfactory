@@ -42,7 +42,7 @@ Tests base de données (PostgreSQL local) : voir `supabase/tests/`.
 ```
 src/app/             pages et routes (interface uniquement)
 src/components/      design system et coque de navigation
-src/features/        un dossier par espace (discover, puis collection, journal…)
+src/features/        un dossier par espace (discover, collection, wishlist, journal, walks)
 src/lib/catalog/     service catalogue + providers/ (un fichier par source)
 src/lib/supabase/    clients Supabase (session utilisateur, admin catalogue, proxy)
 supabase/migrations/ schéma SQL + RLS

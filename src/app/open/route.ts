@@ -7,7 +7,7 @@ export async function GET(request: NextRequest) {
   const id = request.nextUrl.searchParams.get("id") ?? "";
   const q = request.nextUrl.searchParams.get("q") ?? "";
   try {
-    const slug = await importFragrance(provider, id);
+    const { slug } = await importFragrance(provider, id);
     return NextResponse.redirect(new URL(`/fragrance/${slug}`, request.url));
   } catch (e) {
     const message = e instanceof ImportError ? e.message : "Impossible d'ouvrir cette fiche pour le moment.";

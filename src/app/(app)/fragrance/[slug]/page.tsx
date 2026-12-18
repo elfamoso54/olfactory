@@ -8,6 +8,7 @@ import { AccordBars } from "@/features/discover/accord-bars";
 import { SourceBadge } from "@/features/discover/source-badge";
 import { getFragranceBySlug } from "@/features/discover/queries";
 import { getSimilarFromProviders } from "@/lib/catalog/service";
+import { FragranceActions } from "@/features/discover/fragrance-actions";
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
   const f = await getFragranceBySlug((await params).slug);
@@ -34,7 +35,7 @@ export default async function FragrancePage({ params }: { params: Promise<{ slug
       </Link>
 
       <div className="grid gap-8 md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] md:gap-12">
-        <BottleImage src={f.imageUrl} alt={`Flacon ${f.name}`} sizes="(min-width: 768px) 40vw, 100vw" className="md:sticky md:top-12" />
+        <BottleImage src={f.imageUrl} alt={`Flacon ${f.name}`} sizes="(min-width: 768px) 40vw, 100vw" className="mx-auto w-full max-w-[15rem] md:sticky md:top-12 md:max-w-none" />
 
         <div>
           <p className="text-xs font-medium uppercase tracking-[0.18em] text-muted">{f.brand}</p>
@@ -42,6 +43,7 @@ export default async function FragrancePage({ params }: { params: Promise<{ slug
           <div className="mt-3">
             <SourceBadge confidence={f.confidence} sources={f.sources} />
           </div>
+          <FragranceActions id={f.id} slug={f.slug} />
 
           <dl className="mt-8 divide-y divide-border border-y border-border">
             {facts.map(([label, value]) => (

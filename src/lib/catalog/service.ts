@@ -10,6 +10,7 @@ const SEARCH_TTL_MS = 24 * 3600 * 1000;
 const REFRESH_AFTER_MS = 30 * 24 * 3600 * 1000;
 
 export interface LocalHit {
+  id: string;
   slug: string;
   name: string;
   brand: string;
@@ -34,11 +35,12 @@ export async function searchCatalog(query: string): Promise<SearchResult> {
   let localQuery = supabase
     .schema("catalog")
     .from("fragrances")
-    .select("slug, name, year, family, image_url, brand:brands!inner(name)");
+    .select("id, slug, name, year, family, image_url, brand:brands!inner(name)");
   for (const word of q.split(" ").slice(0, 6)) localQuery = localQuery.ilike("search_text", `%${word}%`);
   const { data: localRows } = await localQuery.limit(20);
 
   const local: LocalHit[] = (localRows ?? []).map((r) => ({
+    id: r.id,
     slug: r.slug,
     name: r.name,
     brand: (r.brand as unknown as { name: string }).name,
@@ -90,7 +92,7 @@ export class ImportError extends Error {}
  * Importe (ou rafraîchit) une fiche fournisseur dans notre catalogue et renvoie son slug Olfactory.
  * Gère le cache (30 jours), le dédoublonnage et la fusion entre sources.
  */
-export async function importFragrance(providerId: string, externalId: string): Promise<string> {
+export async function importFragrance(providerId: string, externalId: string): Promise<{ id: string; slug: string }> {
   const admin = createCatalogAdminClient();
   if (!admin) throw new ImportError("Le serveur n'a pas la clé SUPABASE_SERVICE_ROLE_KEY.");
   const provider = getProvider(providerId);
@@ -99,22 +101,22 @@ export async function importFragrance(providerId: string, externalId: string): P
   // Déjà connu et récent : rien à faire
   const { data: ref } = await admin
     .from("provider_refs")
-    .select("synced_at, fragrance:fragrances(slug)")
+    .select("synced_at, fragrance:fragrances(id, slug)")
     .eq("provider", provider.id)
     .eq("external_id", externalId)
     .maybeSingle();
-  const knownSlug = (ref?.fragrance as unknown as { slug: string } | null)?.slug;
-  if (knownSlug && Date.now() - new Date(ref!.synced_at).getTime() < REFRESH_AFTER_MS) return knownSlug;
+  const known = (ref?.fragrance as unknown as { id: string; slug: string } | null) ?? null;
+  if (known && Date.now() - new Date(ref!.synced_at).getTime() < REFRESH_AFTER_MS) return known;
 
   let pf;
   try {
     pf = await provider.getFragrance(externalId);
   } catch (e) {
-    if (knownSlug) return knownSlug; // source indisponible : on garde la copie locale
+    if (known) return known; // source indisponible : on garde la copie locale
     throw new ImportError(e instanceof Error ? e.message : "Source indisponible.");
   }
   if (!pf) {
-    if (knownSlug) return knownSlug;
+    if (known) return known;
     throw new ImportError("Ce parfum est introuvable chez la source.");
   }
 
@@ -197,7 +199,7 @@ export async function importFragrance(providerId: string, externalId: string): P
     })
     .throwOnError();
 
-  return slug;
+  return { id: fragranceId, slug };
 }
 
 /** Parfums proches selon les sources, avec la raison donnée par la source. */

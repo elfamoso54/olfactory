@@ -1,18 +1,22 @@
-import { Plus } from "lucide-react";
+import { Suspense } from "react";
 import { PageHeader } from "@/components/ui/page-header";
-import { EmptyState } from "@/components/ui/empty-state";
+import { QuickAddForm } from "@/features/journal/quick-add-form";
+import { getPrefill } from "@/features/shared/prefill";
 
 export const metadata = { title: "Nouvelle découverte" };
 
-export default function Page() {
+export default function NewEntryPage({ searchParams }: { searchParams: Promise<{ fragrance?: string }> }) {
   return (
-    <>
+    <div className="mx-auto max-w-lg">
       <PageHeader eyebrow="Scent Journal" title="Nouvelle découverte" />
-      <EmptyState
-        icon={Plus}
-        title="Bientôt disponible"
-        description="La saisie rapide (recherche, note sur 10, enregistrer) arrive à l'étape 3. En attendant, tu peux rechercher le parfum dans Discover."
-      />
-    </>
+      <Suspense>
+        <Form searchParams={searchParams} />
+      </Suspense>
+    </div>
   );
+}
+
+async function Form({ searchParams }: { searchParams: Promise<{ fragrance?: string }> }) {
+  const { fragrance } = await searchParams;
+  return <QuickAddForm initial={await getPrefill({ fragrance })} />;
 }
