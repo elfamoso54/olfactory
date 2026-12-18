@@ -43,7 +43,7 @@ async function searchFragella(query: string): Promise<ObfProduct[] | null> {
 }
 
 /** Recherche d'images web : SerpApi (Google Images, 250/mois gratuits) ou Brave (crédit mensuel gratuit). */
-async function searchWebImages(query: string): Promise<WebImage[] | null> {
+export async function searchWebImages(query: string): Promise<WebImage[] | null> {
   const serp = (process.env.SERPAPI_KEY ?? process.env.SERAPI_KEY);
   const brave = process.env.BRAVE_SEARCH_API_KEY;
   if (serp) {
