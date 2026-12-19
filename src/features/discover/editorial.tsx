@@ -55,7 +55,7 @@ function PickCard({ pick, className, large = false, index = 0 }: { pick: Pick; c
         sizes={large ? "(min-width: 768px) 30vw, 55vw" : "(min-width: 768px) 20vw, 40vw"}
       />
       {large && pick.character ? (
-        <p className="absolute inset-x-3 bottom-3 hidden rounded-2xl bg-white/70 p-4 text-[14px] leading-snug text-[#1d1d1f] backdrop-blur-xl md:block">
+        <p className="absolute inset-x-3 bottom-3 hidden translate-y-2 rounded-2xl bg-white/75 p-4 text-[14px] leading-snug text-[#1d1d1f] opacity-0 backdrop-blur-xl transition-[opacity,transform] duration-300 group-hover:translate-y-0 group-hover:opacity-100 md:block">
           {pick.character}
         </p>
       ) : null}
