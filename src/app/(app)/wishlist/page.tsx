@@ -9,14 +9,14 @@ import { Button } from "@/components/ui/button";
 import { Segmented } from "@/components/ui/segmented";
 import { Stat, StatRow } from "@/components/ui/stat";
 import { Skeleton } from "@/components/ui/skeleton";
-import { FragranceTile, TileBadge, TileGrid } from "@/features/discover/fragrance-tile";
-import { budgetPrice, listWishes, sortWishes, type Wish } from "@/features/wishlist/queries";
+import { TileGrid } from "@/features/discover/fragrance-tile";
+import { budgetPrice, listWishes, sortWishes } from "@/features/wishlist/queries";
+import { WishTile } from "@/features/wishlist/wish-tile";
 import { eur, frDate } from "@/lib/form";
 
 export const metadata = { title: "Envies" };
 
 const SORTS = { priority: "Priorité", budget: "Budget", date: "Récents" } as const;
-const PRIORITY = { 1: "Haute", 2: "Moyenne", 3: "Un jour" } as const;
 
 export default function WishlistPage({ searchParams }: { searchParams: Promise<{ sort?: string }> }) {
   return (
@@ -108,33 +108,5 @@ async function Wishes({ searchParams }: { searchParams: Promise<{ sort?: string 
         </section>
       ) : null}
     </>
-  );
-}
-
-function WishTile({ w, index }: { w: Wish; index: number }) {
-  const f = w.fragrance;
-  const buy = new URLSearchParams({ wish: w.id });
-  if (w.fragrance_id) buy.set("fragrance", w.fragrance_id);
-  if (w.manual_fragrance_id) buy.set("manual", w.manual_fragrance_id);
-  const price = budgetPrice(w);
-  if (price !== null) buy.set("price", String(price));
-  const prices = [w.target_price !== null ? `Souhaité ${eur(w.target_price)}` : null, w.indicative_price !== null ? `Indicatif ${eur(w.indicative_price)}` : null].filter(Boolean).join(" · ");
-
-  return (
-    <li>
-      <FragranceTile
-        href={`/wishlist/${w.id}`}
-        name={f.name}
-        brand={f.brand}
-        imageUrl={f.imageUrl}
-        index={index}
-        badge={<TileBadge tone={w.priority === 1 ? "accent" : "light"}>{PRIORITY[w.priority]}</TileBadge>}
-        meta={prices || "Prix non renseigné"}
-        footer={w.comment ? <p className="mt-1.5 line-clamp-2 font-serif text-[13px] text-muted">« {w.comment} »</p> : null}
-      />
-      <Link href={`/collection/new?${buy}`} className="mt-2.5 inline-flex text-[13px] font-semibold text-accent hover:underline">
-        Je l&apos;ai acheté →
-      </Link>
-    </li>
   );
 }

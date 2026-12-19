@@ -1,7 +1,7 @@
 import "server-only";
 import { createCatalogAdminClient } from "@/lib/supabase/admin.server";
 import { pickBottleImage, rankWebCandidates, type ObfProduct, type WebImage } from "./bottle-match";
-import { downloadImage, hasCleanBackground, storeBottle, storeBottleFromUrl } from "./bottle-store.server";
+import { downloadImage, isBottlePackshot, storeBottle, storeBottleFromUrl } from "./bottle-store.server";
 
 const RETRY_AFTER_MS = 30 * 24 * 3600 * 1000; // économise le quota Fragella
 
@@ -80,7 +80,7 @@ export async function ensureBottleImage(f: { id: string; brand: string; name: st
   if (!admin) return null;
   // La clé dépend des sources actives : ajouter une clé d'API relance la recherche aussitôt
   const sources = `${(process.env.SERPAPI_KEY ?? process.env.SERAPI_KEY) || process.env.BRAVE_SEARCH_API_KEY ? "w" : ""}${process.env.FRAGELLA_API_KEY ? "f" : ""}`;
-  const cacheKey = `image10:${f.id}:${sources}`;
+  const cacheKey = `image11:${f.id}:${sources}`;
   const { data: tried } = await admin.from("search_cache").select("fetched_at").eq("provider", "img").eq("query_norm", cacheKey).maybeSingle();
   if (tried && Date.now() - new Date(tried.fetched_at).getTime() < RETRY_AFTER_MS) return null;
 
@@ -94,7 +94,7 @@ export async function ensureBottleImage(f: { id: string; brand: string; name: st
   let tagWeb = false;
   if (!url) {
     try {
-      const results = await searchWebImages(`${f.brand} ${f.name} ${f.concentration ?? ""} flacon parfum`.trim());
+      const results = await searchWebImages(`${f.brand} ${f.name} ${f.concentration ?? ""} parfum`.replace(/\s+/g, " ").trim());
       // Parmi les meilleurs candidats, on préfère un packshot sur fond blanc (comme sur les fiches de référence)
       if (results) {
         let fallback: Buffer | null = null;
@@ -106,8 +106,8 @@ export async function ensureBottleImage(f: { id: string; brand: string; name: st
             if (candidate.thumb) blocked.push(candidate.thumb);
             continue;
           }
-          // Packshot sur fond blanc uniquement : sinon (mise en scène, pub, montage) on garde l'étiquette
-          if (await hasCleanBackground(buf)) {
+          // Flacon seul sur fond de studio uniquement (pas de boîte, de mise en scène ni de photo amateur)
+          if (await isBottlePackshot(buf)) {
             fallback = buf;
             break;
           }
@@ -116,13 +116,13 @@ export async function ensureBottleImage(f: { id: string; brand: string; name: st
         // même image validée, en plus petit. Mieux qu'aucune photo.
         for (const thumb of fallback ? [] : blocked) {
           const buf = await downloadImage(thumb).catch(() => null);
-          if (buf && (await hasCleanBackground(buf))) {
+          if (buf && (await isBottlePackshot(buf))) {
             fallback = buf;
             break;
           }
         }
         if (fallback) {
-          url = await storeBottle(f.id, fallback, "web");
+          url = await storeBottle(f.id, fallback, "web2");
           tagWeb = true;
         }
       }
@@ -164,6 +164,14 @@ export async function backfillImages(ids: string[], max = 4) {
   if (!unique.length) return;
   const admin = createCatalogAdminClient();
   if (!admin) return;
+  // Photos trouvées avec les anciennes règles (« web-… ») : revérifiées une fois, retirées si ce n'est pas un flacon seul
+  const { data: old } = await admin.from("fragrances").select("id, image_url").in("id", unique).like("image_url", "%/web-%").not("image_url", "like", "%?v=2").limit(12);
+  for (const o of old ?? []) {
+    const ok = await downloadImage(o.image_url!).then((b) => isBottlePackshot(b, { alreadyTrimmed: true })).catch(() => null);
+    if (ok === false) await admin.from("fragrances").update({ image_url: null }).eq("id", o.id).eq("image_url", o.image_url!);
+    // Gardée : marquée « ?v=2 » (même fichier) pour ne plus la revérifier
+    if (ok === true) await admin.from("fragrances").update({ image_url: `${o.image_url}?v=2` }).eq("id", o.id);
+  }
   const { data } = await admin.from("fragrances").select("id, name, concentration, brand:brands(name)").in("id", unique).is("image_url", null).limit(max);
   for (const f of data ?? []) {
     await ensureBottleImage({ id: f.id, name: f.name, concentration: f.concentration, brand: (f.brand as unknown as { name: string }).name }).catch(() => null);

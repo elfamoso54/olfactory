@@ -1,5 +1,8 @@
 import "server-only";
 import sharp from "sharp";
+import { hasCleanBackground, isBottlePackshot } from "./packshot";
+
+export { hasCleanBackground, isBottlePackshot };
 import { createCatalogAdminClient } from "@/lib/supabase/admin.server";
 
 const BUCKET = "bottles";
@@ -23,7 +26,7 @@ export async function prepareBottle(input: Buffer): Promise<Buffer> {
 }
 
 /** Copie la photo dans notre stockage (elle n'expire plus) et l'attache à la fiche. */
-export async function storeBottle(fragranceId: string, input: Buffer, tag: "own" | "obf" | "ai" | "web" = "own"): Promise<string> {
+export async function storeBottle(fragranceId: string, input: Buffer, tag: "own" | "obf" | "ai" | "web" | "web2" = "own"): Promise<string> {
   const admin = createCatalogAdminClient();
   if (!admin) throw new Error("Clé serveur manquante.");
   const data = await prepareBottle(input);
@@ -52,34 +55,6 @@ function assertPublicHttps(raw: string): URL {
   const h = url.hostname;
   if (h === "localhost" || h.endsWith(".local") || /^(\d+\.){3}\d+$/.test(h) || h.includes(":")) throw new Error("Lien non accepté.");
   return url;
-}
-
-/** Fond uni clair ou transparent dans les quatre coins : photo « packshot », idéale sur l'ivoire. */
-export async function hasCleanBackground(input: Buffer): Promise<boolean> {
-  try {
-    const { data, info } = await sharp(input, { failOn: "none" }).resize(48, 48, { fit: "fill" }).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
-    const px = (x: number, y: number) => {
-      const o = (y * info.width + x) * 4;
-      return [data[o], data[o + 1], data[o + 2], data[o + 3]];
-    };
-    // Coins et milieux des bords : fond de studio uni et clair (blanc ou gris très pâle), pas une mise en scène
-    const points = [
-      [1, 1],
-      [46, 1],
-      [1, 46],
-      [46, 46],
-      [24, 1],
-      [1, 24],
-      [46, 24],
-    ].map(([x, y]) => px(x, y));
-    const opaque = points.filter(([, , , a]) => a >= 20);
-    if (!opaque.length) return true;
-    const light = opaque.every(([r, g, b]) => Math.min(r, g, b) > 205 && Math.max(r, g, b) - Math.min(r, g, b) < 16);
-    const lum = opaque.map(([r, g, b]) => (r + g + b) / 3);
-    return light && Math.max(...lum) - Math.min(...lum) < 18;
-  } catch {
-    return false;
-  }
 }
 
 /** Télécharge une image (sans la ranger). */
@@ -117,7 +92,7 @@ export async function storeBottleFromUrl(fragranceId: string, raw: string, tag: 
 /** Origine d'une image, lue dans son chemin de stockage ou son adresse. */
 export function imageOrigin(url: string | null): "own" | "obf" | "ai" | "web" | "external" | null {
   if (!url) return null;
-  const m = url.match(/\/bottles\/[^/]+\/(own|obf|ai|web)-\d+\.webp/);
+  const m = url.match(/\/bottles\/[^/]+\/(own|obf|ai|web)2?-\d+\.webp/);
   if (m) return m[1] as "own" | "obf" | "ai" | "web";
   if (url.includes("/bottles/")) return "own";
   if (url.startsWith("https://images.openbeautyfacts.org/")) return "obf";

@@ -157,7 +157,14 @@ export async function warmPicks(picks: Pick[], max = 3) {
   const { importFragrance } = await import("./service");
   const { backfillImages } = await import("./bottle-image.server");
   const ids: string[] = [];
-  for (const p of picks.filter((x) => !x.imageUrl).slice(0, max)) {
+  // Déjà au catalogue : on récupère l'identifiant (pour revérifier une ancienne photo) ; sinon on importe, quelques-unes par visite
+  const known = picks.filter((p) => p.slug).map((p) => p.slug!);
+  if (known.length) {
+    const admin = createCatalogAdminClient();
+    const { data } = admin ? await admin.from("fragrances").select("id").in("slug", known) : { data: [] };
+    ids.push(...(data ?? []).map((r) => r.id as string));
+  }
+  for (const p of picks.filter((x) => !x.slug).slice(0, max)) {
     const r = await importFragrance(p.provider, p.externalId).catch(() => null);
     if (r) ids.push(r.id);
   }

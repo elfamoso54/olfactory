@@ -12,6 +12,8 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { BottleImage } from "@/features/discover/bottle-image";
 import { FragranceTile, LevelBar, TileBadge, TileGrid } from "@/features/discover/fragrance-tile";
 import { listCollection } from "@/features/collection/queries";
+import { listWishes } from "@/features/wishlist/queries";
+import { WishTile } from "@/features/wishlist/wish-tile";
 import { computeCollectionStats, SORTS, sortRows, type SortKey } from "@/features/collection/stats";
 import { eur, frDate } from "@/lib/form";
 import { cn } from "@/lib/utils";
@@ -19,7 +21,7 @@ import { cn } from "@/lib/utils";
 export const metadata = { title: "Collection" };
 
 type Params = { view?: string; sort?: string; status?: string; family?: string };
-const STATUS_LABEL = { owned: "Possédés", finished: "Terminés", sold: "Revendus", all: "Tous" } as const;
+const STATUS_LABEL = { owned: "Possédés", wishlist: "Envies", finished: "Terminés", sold: "Revendus", all: "Tous" } as const;
 
 export default function CollectionPage({ searchParams }: { searchParams: Promise<Params> }) {
   return (
@@ -59,10 +61,11 @@ async function Collection({ searchParams }: { searchParams: Promise<Params> }) {
   const view = params.view === "list" ? "list" : "grid";
   const sort = (params.sort && params.sort in SORTS ? params.sort : "date") as SortKey;
   const status = (params.status && params.status in STATUS_LABEL ? params.status : "owned") as keyof typeof STATUS_LABEL;
-  const all = await listCollection();
-  after(() => backfillImages(all.map((r) => r.fragrance_id).filter((x): x is string => Boolean(x))));
+  const [all, wishes] = await Promise.all([listCollection(), listWishes()]);
+  const activeWishes = wishes.filter((w) => !w.purchased_at);
+  after(() => backfillImages([...all.map((r) => r.fragrance_id), ...activeWishes.map((w) => w.fragrance_id)].filter((x): x is string => Boolean(x))));
 
-  if (!all.length) {
+  if (!all.length && !(status === "wishlist" && activeWishes.length)) {
     return (
       <EmptyState
         icon={Gem}
@@ -78,7 +81,7 @@ async function Collection({ searchParams }: { searchParams: Promise<Params> }) {
   }
 
   const stats = computeCollectionStats(all);
-  const byStatus = status === "all" ? all : all.filter((r) => r.status === status);
+  const byStatus = status === "all" ? all : status === "wishlist" ? [] : all.filter((r) => r.status === status);
   const families = [...new Set(byStatus.map((r) => r.family).filter((x): x is string => Boolean(x)))].sort((a, b) => a.localeCompare(b, "fr"));
   const family = params.family && families.includes(params.family) ? params.family : "";
   const rows = sortRows(family ? byStatus.filter((r) => r.family === family) : byStatus, sort);
@@ -97,10 +100,15 @@ async function Collection({ searchParams }: { searchParams: Promise<Params> }) {
         <Stat label="Maisons" value={stats.byBrand.length} />
       </StatRow>
 
-      <div className="sticky top-14 z-30 -mx-5 mb-8 space-y-3 border-b border-border bg-background/90 px-5 py-3 backdrop-blur-md md:top-[72px] md:mx-0 md:px-0">
+      <div className="glass sticky top-[calc(3rem+env(safe-area-inset-top))] z-30 -mx-5 mb-8 space-y-3 border-b border-border/60 px-5 py-3 md:top-14 md:mx-0 md:px-0">
         <div className="flex items-center justify-between gap-3">
-          <Segmented label="Statut" value={status} options={Object.entries(STATUS_LABEL).map(([value, label]) => ({ value, label }))} hrefFor={(v) => href({ status: v })} />
-          <div className="flex shrink-0 rounded-full border border-border bg-surface p-0.5">
+          <Segmented
+            label="Statut"
+            value={status}
+            options={Object.entries(STATUS_LABEL).map(([value, label]) => ({ value, label: value === "wishlist" && activeWishes.length ? <>{label} <span className="tabular opacity-60">{activeWishes.length}</span></> : label }))}
+            hrefFor={(v) => href({ status: v })}
+          />
+          <div className="flex shrink-0 rounded-full bg-surface-strong/70 p-0.5">
             {[
               { v: "grid", Icon: LayoutGrid, l: "Grille" },
               { v: "list", Icon: List, l: "Liste" },
@@ -111,10 +119,12 @@ async function Collection({ searchParams }: { searchParams: Promise<Params> }) {
             ))}
           </div>
         </div>
+        {status !== "wishlist" ? (
         <div className="flex items-center gap-3 overflow-hidden">
           <span className="shrink-0 text-[13px] font-semibold text-muted">Trier</span>
           <Segmented label="Tri" value={sort} options={Object.entries(SORTS).map(([value, label]) => ({ value, label }))} hrefFor={(v) => href({ sort: v })} />
         </div>
+        ) : null}
         {families.length > 1 ? (
           <div className="flex items-center gap-3 overflow-hidden">
             <span className="shrink-0 text-[13px] font-semibold text-muted">Famille</span>
@@ -123,7 +133,23 @@ async function Collection({ searchParams }: { searchParams: Promise<Params> }) {
         ) : null}
       </div>
 
-      {rows.length === 0 ? (
+      {status === "wishlist" ? (
+        activeWishes.length ? (
+          <>
+            <TileGrid>
+              {activeWishes.sort((a, b) => a.priority - b.priority).map((w, i) => (
+                <WishTile key={w.id} w={w} index={i} />
+              ))}
+            </TileGrid>
+            <p className="mt-10 text-center text-[14px] text-muted">
+              <Link href="/wishlist" className="text-[#0066cc] hover:underline dark:text-[#2997ff]">Gérer mes envies</Link> ·{" "}
+              <Link href="/wishlist/new" className="text-[#0066cc] hover:underline dark:text-[#2997ff]">Ajouter une envie</Link>
+            </p>
+          </>
+        ) : (
+          <EmptyState icon={Gem} title="Aucune envie pour l'instant" description="Le cœur sur chaque fiche parfum ajoute une envie ici." action={<Button asChild><Link href="/wishlist/new">Ajouter une envie</Link></Button>} />
+        )
+      ) : rows.length === 0 ? (
         <p className="py-16 text-center text-sm text-muted">Aucun flacon dans cette catégorie.</p>
       ) : view === "grid" ? (
         <TileGrid>
