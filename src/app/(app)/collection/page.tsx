@@ -2,7 +2,7 @@ import { Suspense } from "react";
 import { after } from "next/server";
 import { backfillImages } from "@/lib/catalog/bottle-image.server";
 import Link from "next/link";
-import { Gem, LayoutGrid, List, Plus } from "lucide-react";
+import { Gem, Heart, LayoutGrid, List, Plus } from "lucide-react";
 import { PageHeader } from "@/components/ui/page-header";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Button } from "@/components/ui/button";
@@ -108,7 +108,7 @@ async function Collection({ searchParams }: { searchParams: Promise<Params> }) {
             options={Object.entries(STATUS_LABEL).map(([value, label]) => ({ value, label: value === "wishlist" && activeWishes.length ? <>{label} <span className="tabular opacity-60">{activeWishes.length}</span></> : label }))}
             hrefFor={(v) => href({ status: v })}
           />
-          <div className="flex shrink-0 rounded-full bg-surface-strong/70 p-0.5">
+          <div className={cn("flex shrink-0 rounded-full bg-surface-strong/70 p-0.5", status === "wishlist" && "hidden")}>
             {[
               { v: "grid", Icon: LayoutGrid, l: "Grille" },
               { v: "list", Icon: List, l: "Liste" },
@@ -147,7 +147,7 @@ async function Collection({ searchParams }: { searchParams: Promise<Params> }) {
             </p>
           </>
         ) : (
-          <EmptyState icon={Gem} title="Aucune envie pour l'instant" description="Le cœur sur chaque fiche parfum ajoute une envie ici." action={<Button asChild><Link href="/wishlist/new">Ajouter une envie</Link></Button>} />
+          <EmptyState icon={Heart} title="Aucune envie pour l'instant" description="Le cœur sur chaque fiche parfum ajoute une envie ici." action={<Button asChild><Link href="/wishlist/new">Ajouter une envie</Link></Button>} />
         )
       ) : rows.length === 0 ? (
         <p className="py-16 text-center text-sm text-muted">Aucun flacon dans cette catégorie.</p>
