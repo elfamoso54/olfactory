@@ -86,11 +86,6 @@ export async function ensureBottleImage(f: { id: string; brand: string; name: st
 
   let url: string | null = null;
   let tag: "obf" | "ai" = "obf";
-  try {
-    url = pickBottleImage(await searchObf(`${f.brand} ${f.name}`), f);
-  } catch {
-    return null; // réseau : on réessaiera à la prochaine visite
-  }
   let tagWeb = false;
   if (!url) {
     try {
@@ -131,6 +126,16 @@ export async function ensureBottleImage(f: { id: string; brand: string; name: st
     }
   }
   if (tagWeb) return url;
+  // Open Beauty Facts (photos prises par des particuliers) : seulement si c'est bien un flacon seul sur fond propre
+  if (!url) {
+    try {
+      const candidate = pickBottleImage(await searchObf(`${f.brand} ${f.name}`), f);
+      const buf = candidate ? await downloadImage(candidate).catch(() => null) : null;
+      if (buf && (await isBottlePackshot(buf))) return await storeBottle(f.id, buf, "obf");
+    } catch {
+      // base indisponible : source suivante
+    }
+  }
   if (!url) {
     try {
       const products = await searchFragella(`${f.brand} ${f.name}`);
@@ -164,8 +169,8 @@ export async function backfillImages(ids: string[], max = 4) {
   if (!unique.length) return;
   const admin = createCatalogAdminClient();
   if (!admin) return;
-  // Photos trouvées avec les anciennes règles (« web-… ») : revérifiées une fois, retirées si ce n'est pas un flacon seul
-  const { data: old } = await admin.from("fragrances").select("id, image_url").in("id", unique).like("image_url", "%/web-%").not("image_url", "like", "%?v=2").limit(12);
+  // Photos trouvées avec les anciennes règles (« web-… », « obf-… ») : revérifiées une fois, retirées si ce n'est pas un flacon seul
+  const { data: old } = await admin.from("fragrances").select("id, image_url").in("id", unique).or("image_url.like.%/web-%,image_url.like.%/obf-%").not("image_url", "like", "%?v=2").limit(12);
   for (const o of old ?? []) {
     const ok = await downloadImage(o.image_url!).then((b) => isBottlePackshot(b, { alreadyTrimmed: true })).catch(() => null);
     if (ok === false) await admin.from("fragrances").update({ image_url: null }).eq("id", o.id).eq("image_url", o.image_url!);
